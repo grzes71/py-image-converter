@@ -93,20 +93,24 @@ class AdaptiveDither(DitherAlgorithm):
     ) -> NDArray[np.uint8]:
         h, w = image.shape[:2]
         variance_map = compute_local_variance(image, self.tile_size)
-        gradient_map = compute_gradient_magnitude(image)
+        # The luminance gradient is in 0-255 units per pixel, while the edge threshold in
+        # `_classify_region` is a fraction of full scale. Without this scaling every tile counted
+        # as an edge and the whole image was left undithered.
+        gradient_map = compute_gradient_magnitude(image) / 255.0
         result = np.zeros((h, w), dtype=np.uint8)
-
+        # Each method runs once over the whole image and the tiles copy from it, so error
+        # diffusion carries across tile borders instead of restarting at every 16x16 tile.
+        rendered: dict[DitherMethod, NDArray[np.uint8]] = {}
         for y in range(0, h, self.tile_size):
             for x in range(0, w, self.tile_size):
-                tile = image[y : y + self.tile_size, x : x + self.tile_size]
-                var_tile = variance_map[y : y + self.tile_size, x : x + self.tile_size]
-                grad_tile = gradient_map[y : y + self.tile_size, x : x + self.tile_size]
-                method = self._classify_region(float(np.mean(var_tile)), float(np.mean(grad_tile)))
-                algo = _DITHER_REGISTRY.get(method, FloydSteinberg())
-                mask_tile = edge_mask[y : y + self.tile_size, x : x + self.tile_size] if edge_mask is not None else None
-                tile_result = algo.apply(tile, palette_rgb, mask_tile)
-                result[y : y + self.tile_size, x : x + self.tile_size] = tile_result
-
+                tile = (slice(y, y + self.tile_size), slice(x, x + self.tile_size))
+                method = self._classify_region(
+                    float(np.mean(variance_map[tile])), float(np.mean(gradient_map[tile]))
+                )
+                if method not in rendered:
+                    algo = _DITHER_REGISTRY.get(method, FloydSteinberg())
+                    rendered[method] = algo.apply(image, palette_rgb, edge_mask)
+                result[tile] = rendered[method][tile]
         return result
 
 

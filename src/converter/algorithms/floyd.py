@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 from numpy.typing import NDArray
 
-from converter.algorithms.base import DitherAlgorithm, clamp_image, find_nearest
+from converter.algorithms.base import DitherAlgorithm, find_nearest
 from converter.types import EdgeMask, RGBImage
 
 
@@ -50,5 +50,4 @@ class FloydSteinberg(DitherAlgorithm):
                     if x + 1 < w:
                         working[y + 1, x + 1] += error * (1 / 16)
 
-        clamp_image(working)
         return result

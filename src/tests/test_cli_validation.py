@@ -62,3 +62,31 @@ def test_save_config_is_not_written_for_a_missing_input(tmp_path: Path) -> None:
     argv = [str(tmp_path / "missing.png"), str(tmp_path / "s.bin"), "--save-config", str(config)]
     assert main(argv) == 1
     assert not config.exists()
+
+
+def test_flags_next_to_config_override_the_file(tmp_path: Path) -> None:
+    import json
+
+    config = tmp_path / "settings.json"
+    assert main([REFERENCE, str(tmp_path / "a.bin"), "--save-config", str(config)]) == 0
+    out = tmp_path / "b.png"
+    argv = [REFERENCE, str(out), "--config", str(config), "--export", "png", "--dither", "bayer4"]
+    assert main(argv) == 0
+    assert out.exists()
+    assert json.loads(config.read_text())["dither"] == "floyd"  # the file itself is unchanged
+
+
+@pytest.mark.parametrize(
+    ("value", "message"),
+    [("0x00,0x100", "not a colour byte"), ("1,2,3,4,5,6", "at most 5 values")],
+)
+def test_bad_atari_colors_are_rejected(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], value: str, message: str
+) -> None:
+    assert main([REFERENCE, str(tmp_path / "s.bin"), "--atari-colors", value]) == 1
+    assert message in capsys.readouterr().err
+
+
+def test_short_atari_colors_warn(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main([REFERENCE, str(tmp_path / "s.xex"), "--atari-colors", "0x00,0x04"]) == 0
+    assert "COLOR2-COLOR4 are set to $00" in capsys.readouterr().err

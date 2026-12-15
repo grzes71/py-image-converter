@@ -335,7 +335,6 @@ def nearest_atari_index(rgb: tuple[int, int, int]) -> int:
     best_idx = 0
     best_dist = float("inf")
     for color in PALETTE:
-        dist = color.distances.get(color.index, _color_distance(rgb, color.rgb))
         d = _color_distance(rgb, color.rgb)
         if d < best_dist:
             best_dist = d
@@ -343,10 +342,19 @@ def nearest_atari_index(rgb: tuple[int, int, int]) -> int:
     return best_idx
 
 
+_BATCH_PIXELS = 4096
+
+
 def nearest_atari_indices_batch(pixels: np.ndarray) -> np.ndarray:
     """Vectorized nearest Atari index lookup for N×3 pixel array."""
     palette = PALETTE_ARRAY.astype(np.float64)
     flat = pixels.reshape(-1, 3).astype(np.float64)
-    diff = flat[:, np.newaxis, :] - palette[np.newaxis, :, :]
-    dist = np.sum(diff * diff, axis=2)
-    return np.argmin(dist, axis=1).astype(np.uint8)
+    result = np.empty(flat.shape[0], dtype=np.uint8)
+    # Chunked so the pixels x 256 x 3 difference array stays small (it peaked at ~440 MB for one
+    # 160x192 image when built in one go).
+    for start in range(0, flat.shape[0], _BATCH_PIXELS):
+        chunk = flat[start : start + _BATCH_PIXELS]
+        diff = chunk[:, np.newaxis, :] - palette[np.newaxis, :, :]
+        dist = np.sum(diff * diff, axis=2)
+        result[start : start + _BATCH_PIXELS] = np.argmin(dist, axis=1)
+    return result
