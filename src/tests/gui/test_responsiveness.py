@@ -39,9 +39,9 @@ import PySide6  # noqa: E402
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, qVersion  # noqa: E402
 from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 
-from converter.types import DitherMethod  # noqa: E402
-from converter_gui import app as gui_app  # noqa: E402
-from converter_gui.main_window import MainWindow  # noqa: E402
+from atari_image_converter.types import DitherMethod  # noqa: E402
+from atari_image_converter_gui import app as gui_app  # noqa: E402
+from atari_image_converter_gui.main_window import MainWindow  # noqa: E402
 
 from gui_fakes import CREATED, REFERENCE_IMAGE  # noqa: E402
 
@@ -537,7 +537,7 @@ def _render_conclusions(
             "## Escalation step 1: `sys.setswitchinterval(0.001)` (plan §7.2)",
             "",
             "The longest main-thread stall was compared between CPython's default switch interval and the GUI",
-            f"setting of {production_interval * 1000:.1f} ms (`converter_gui.app.SWITCH_INTERVAL_S`, applied",
+            f"setting of {production_interval * 1000:.1f} ms (`atari_image_converter_gui.app.SWITCH_INTERVAL_S`, applied",
             "by `create_application()`). Both runs use the same production stack and the same image:",
             "",
             "| Algorithm | Interval (ms) | Heartbeats | Mean (ms) | p95 (ms) | Max (ms) "

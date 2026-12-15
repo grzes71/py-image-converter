@@ -16,13 +16,13 @@ import numpy as np
 
 from PySide6.QtCore import QObject, Signal
 
-from converter.types import (
+from atari_image_converter.types import (
     ConversionConfig,
     ConversionResult,
     MetricResult,
     SourceIdentity,
 )
-from converter_gui.main_window import MainWindow
+from atari_image_converter_gui.main_window import MainWindow
 
 DEBOUNCE_MS = 5
 """Short on purpose: the window accepts a debounce override, the production default stays 300 ms."""

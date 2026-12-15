@@ -20,10 +20,10 @@ description: >-
 
 - **Name:** `atari-image-converter` (pip package) / `py-image-converter` (repo)
 - **Language:** Python 3.12+
-- **Location:** `src/converter/` (all source), `src/tests/` (all tests)
+- **Location:** `src/atari_image_converter/` (all source), `src/tests/` (all tests)
 - **Entry points:**
   - `convert.py` — thin CLI wrapper (adds `src/` to `sys.path`, calls `main()`)
-  - `python -m converter.main` — direct module invocation
+  - `python -m atari_image_converter.main` — direct module invocation
   - `atari-convert` — registered console script (from `pyproject.toml`)
 - **Dependencies:** `numpy>=1.26`, `Pillow>=10.0` (runtime); `pytest>=8.0`, `ruff>=0.4` (dev)
 - **Linter:** `ruff` (line-length=100, target python 3.12)
@@ -33,12 +33,12 @@ description: >-
 ### 1.1 Programmatic API (No Subprocess Needed)
 
 Other Python tools **should import and call the pipeline directly** — there is
-no need to spawn a subprocess (`python -m converter.main`). The entire pipeline
+no need to spawn a subprocess (`python -m atari_image_converter.main`). The entire pipeline
 is a set of pure-Python functions operating on NumPy arrays.
 
 ```python
-from converter.pipeline import convert_image, export_result, run_conversion
-from converter.types import (
+from atari_image_converter.pipeline import convert_image, export_result, run_conversion
+from atari_image_converter.types import (
     ConversionConfig,
     DitherMethod,
     PaletteMethod,
@@ -148,7 +148,7 @@ Input Image → Resize → Sharpen → Histogram/Variance → Palette Select
 
 ### 3.2 Adding a New Dither Algorithm
 
-1. Create `src/converter/algorithms/<name>.py`.
+1. Create `src/atari_image_converter/algorithms/<name>.py`.
 2. Subclass `DitherAlgorithm` (from `algorithms/base.py`).
 3. Implement `apply(self, image, palette_rgb, edge_mask) -> IndexedImage`.
 4. Set `name` class attribute.
@@ -251,7 +251,7 @@ pytest -k "dither"              # tests matching keyword
 The `generate-images.ps1` PowerShell script generates all combinations of:
 - 5 palettes × 12 dithers × 4 resizes × 4 quantizers = 960 variants
 
-It sets `$env:PYTHONPATH = "src"` and invokes `python -m converter.main` for each.
+It sets `$env:PYTHONPATH = "src"` and invokes `python -m atari_image_converter.main` for each.
 
 Output files use naming convention:
 ```

@@ -1,4 +1,4 @@
-"""Tests for the PAL pixel aspect ratio correction (``converter.aspect``).
+"""Tests for the PAL pixel aspect ratio correction (``atari_image_converter.aspect``).
 
 The geometry is checked against explicit numbers (content sizes, offsets, margins) instead of just
 "a plan was returned": a wrong factor or a wrong rounding rule has to fail here. The integration tests
@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from converter.aspect import (
+from atari_image_converter.aspect import (
     PAL_DISPLAY_ASPECT,
     PAL_RASTER,
     PAL_SCREENS,
@@ -23,11 +23,11 @@ from converter.aspect import (
     plan_geometry,
     preview_pixel_aspect,
 )
-from converter.engine import ConversionEngine
-from converter.pipeline import prepare_image
-from converter.resize import resize_image
-from converter.sharpen import apply_sharpen
-from converter.types import (
+from atari_image_converter.engine import ConversionEngine
+from atari_image_converter.pipeline import prepare_image
+from atari_image_converter.resize import resize_image
+from atari_image_converter.sharpen import apply_sharpen
+from atari_image_converter.types import (
     AspectMode,
     ConversionConfig,
     DitherMethod,
@@ -345,7 +345,7 @@ def test_crop_feeds_a_trimmed_source_to_the_colours() -> None:
 
 
 def test_the_engine_cache_key_covers_the_geometry() -> None:
-    from converter.engine import _l1_key
+    from atari_image_converter.engine import _l1_key
 
     disabled = ConversionConfig()
     fit = ConversionConfig(aspect=AspectMode.FIT)
@@ -358,7 +358,7 @@ def test_the_engine_cache_key_covers_the_geometry() -> None:
 
 
 def test_the_cache_key_ignores_an_explicit_factor_while_disabled() -> None:
-    from converter.engine import _l1_key
+    from atari_image_converter.engine import _l1_key
 
     assert _l1_key(ConversionConfig(pixel_aspect=1.5)) == _l1_key(ConversionConfig())
 

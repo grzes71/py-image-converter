@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from converter.algorithms.floyd import FloydSteinberg
+from atari_image_converter.algorithms.floyd import FloydSteinberg
 
 
 def test_floyd_produces_valid_indices() -> None:

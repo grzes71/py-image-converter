@@ -32,14 +32,14 @@ from PySide6.QtWidgets import (  # noqa: E402
     QToolBar,
 )
 
-import converter  # noqa: E402
-import converter_gui  # noqa: E402
-import converter_gui.app  # noqa: E402
-from converter_gui.controllers.conversion_controller import (  # noqa: E402
+import atari_image_converter  # noqa: E402
+import atari_image_converter_gui  # noqa: E402
+import atari_image_converter_gui.app  # noqa: E402
+from atari_image_converter_gui.controllers.conversion_controller import (  # noqa: E402
     ConversionController,
     DisplayedConversion,
 )
-from converter_gui.main_window import (  # noqa: E402
+from atari_image_converter_gui.main_window import (  # noqa: E402
     INITIAL_SIZE,
     MINIMUM_SIZE,
     NO_SOURCE_TEXT,
@@ -48,9 +48,9 @@ from converter_gui.main_window import (  # noqa: E402
     SOURCE_CAPTION,
     MainWindow,
 )
-from converter_gui.widgets.image_preview import ImagePreview  # noqa: E402
-from converter_gui.widgets.metrics_panel import MetricsPanel  # noqa: E402
-from converter_gui.widgets.parameter_panel import ParameterPanel  # noqa: E402
+from atari_image_converter_gui.widgets.image_preview import ImagePreview  # noqa: E402
+from atari_image_converter_gui.widgets.metrics_panel import MetricsPanel  # noqa: E402
+from atari_image_converter_gui.widgets.parameter_panel import ParameterPanel  # noqa: E402
 
 from gui_fakes import (  # noqa: E402
     CREATED,
@@ -686,7 +686,7 @@ def test_the_about_dialog_reports_the_version(qtbot, monkeypatch) -> None:
 
     window.show_about()
 
-    assert converter.__version__ in captured["text"]
+    assert atari_image_converter.__version__ in captured["text"]
     assert "PyImageConverter" in captured["title"]
 
 
@@ -813,15 +813,15 @@ def test_the_real_backend_converts_a_fixture_image(qtbot) -> None:
 def test_create_application_sets_the_metadata(qtbot) -> None:
     original_interval = sys.getswitchinterval()
     try:
-        application = converter_gui.app.create_application([])
+        application = atari_image_converter_gui.app.create_application([])
         assert isinstance(application, QApplication)
         assert application.applicationName() == "PyImageConverter"
         assert application.organizationName() == "PyImageConverter"
         # Plan §7.2 escalation step 1: the GUI process gets a shorter GIL switch interval so the event
         # loop is not starved while a dither loop holds the interpreter (see docs/GUI_PERFORMANCE.md).
-        assert sys.getswitchinterval() == converter_gui.app.SWITCH_INTERVAL_S
-        converter_gui.app.configure_interpreter()  # idempotent
-        assert sys.getswitchinterval() == converter_gui.app.SWITCH_INTERVAL_S
+        assert sys.getswitchinterval() == atari_image_converter_gui.app.SWITCH_INTERVAL_S
+        atari_image_converter_gui.app.configure_interpreter()  # idempotent
+        assert sys.getswitchinterval() == atari_image_converter_gui.app.SWITCH_INTERVAL_S
     finally:
         sys.setswitchinterval(original_interval)
 
@@ -840,7 +840,7 @@ def test_main_shows_the_window_and_returns_the_event_loop_code(qtbot, monkeypatc
 
     monkeypatch.setattr(QApplication, "exec", fake_exec)
 
-    exit_code = converter_gui.app.main([])
+    exit_code = atari_image_converter_gui.app.main([])
 
     assert exit_code == 7
     assert len(seen["windows"]) == 1
@@ -853,10 +853,10 @@ def test_main_shows_the_window_and_returns_the_event_loop_code(qtbot, monkeypatc
 
 def test_module_entry_point_delegates_to_main(monkeypatch) -> None:
     calls: list[str] = []
-    monkeypatch.setattr(converter_gui.app, "main", lambda: calls.append("main") or 3)
+    monkeypatch.setattr(atari_image_converter_gui.app, "main", lambda: calls.append("main") or 3)
 
     with pytest.raises(SystemExit) as exit_info:
-        runpy.run_module("converter_gui", run_name="__main__")
+        runpy.run_module("atari_image_converter_gui", run_name="__main__")
 
     assert exit_info.value.code == 3
     assert calls == ["main"]
@@ -864,7 +864,7 @@ def test_module_entry_point_delegates_to_main(monkeypatch) -> None:
 
 def test_root_launcher_delegates_to_main(monkeypatch) -> None:
     calls: list[str] = []
-    monkeypatch.setattr(converter_gui.app, "main", lambda: calls.append("main") or 4)
+    monkeypatch.setattr(atari_image_converter_gui.app, "main", lambda: calls.append("main") or 4)
 
     with pytest.raises(SystemExit) as exit_info:
         runpy.run_path(str(REPO_ROOT / "convert_gui.py"), run_name="__main__")
@@ -877,7 +877,7 @@ def test_importing_the_package_does_not_import_pyside6() -> None:
     """The package itself must stay importable without Qt; only the modules inside it need it."""
     probe = (
         "import json, sys\n"
-        "import converter_gui\n"
+        "import atari_image_converter_gui\n"
         "print(json.dumps(sorted(m for m in sys.modules if m.startswith('PySide6'))))\n"
     )
     env = dict(os.environ)
@@ -896,9 +896,9 @@ def test_importing_the_package_does_not_import_pyside6() -> None:
 
 def test_the_window_module_imports_no_engine() -> None:
     """The window talks to the backend only; importing the engine here would invite sync calls."""
-    source = (SRC / "converter_gui" / "main_window.py").read_text(encoding="utf-8")
+    source = (SRC / "atari_image_converter_gui" / "main_window.py").read_text(encoding="utf-8")
 
-    assert "from converter.engine" not in source
+    assert "from atari_image_converter.engine" not in source
     assert "ConversionEngine(" not in source
     assert "controller.set_source" in source
     assert "controller.convert_now" in source

@@ -13,12 +13,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from converter.dithering import apply_dithering
-from converter.histogram import compute_local_variance
-from converter.image_loader import load_image
-from converter.metrics import compute_metrics
-from converter.palette import palette_rgb
-from converter.pipeline import (
+from atari_image_converter.dithering import apply_dithering
+from atari_image_converter.histogram import compute_local_variance
+from atari_image_converter.image_loader import load_image
+from atari_image_converter.metrics import compute_metrics
+from atari_image_converter.palette import palette_rgb
+from atari_image_converter.pipeline import (
     build_metrics,
     choose_palette,
     compute_edges,
@@ -26,10 +26,10 @@ from converter.pipeline import (
     prepare_image,
     render_indexed,
 )
-from converter.quantizer import quantize, quantize_adaptive
-from converter.resize import resize_image
-from converter.sharpen import apply_sharpen
-from converter.types import ConversionConfig, DitherMethod, PaletteMethod, QuantizerMethod
+from atari_image_converter.quantizer import quantize, quantize_adaptive
+from atari_image_converter.resize import resize_image
+from atari_image_converter.sharpen import apply_sharpen
+from atari_image_converter.types import ConversionConfig, DitherMethod, PaletteMethod, QuantizerMethod
 
 REFERENCE_IMAGE = Path(__file__).parent / "fixtures" / "reference.png"
 

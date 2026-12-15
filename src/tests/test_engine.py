@@ -9,11 +9,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-import converter.aspect as aspect_module
-import converter.engine as engine_module
-from converter.engine import ConversionCancelled, ConversionEngine
-from converter.pipeline import convert_image
-from converter.types import (
+import atari_image_converter.aspect as aspect_module
+import atari_image_converter.engine as engine_module
+from atari_image_converter.engine import ConversionCancelled, ConversionEngine
+from atari_image_converter.pipeline import convert_image
+from atari_image_converter.types import (
     AtariMode,
     ConversionConfig,
     DitherMethod,
@@ -187,7 +187,7 @@ def test_changing_size_recomputes_prepared_image(
     engine.convert(base)
 
     resizes = {"calls": 0}
-    # The resize now lives in the geometry stage (`converter.aspect`), which `prepare_image` calls.
+    # The resize now lives in the geometry stage (`atari_image_converter.aspect`), which `prepare_image` calls.
     original_resize = aspect_module.resize_image
 
     def counting_resize(*args, **kwargs):

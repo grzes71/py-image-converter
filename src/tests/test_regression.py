@@ -7,8 +7,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from converter.pipeline import convert_image
-from converter.types import ConversionConfig, DitherMethod
+from atari_image_converter.pipeline import convert_image
+from atari_image_converter.types import ConversionConfig, DitherMethod
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 BASELINES_FILE = FIXTURES_DIR / "baselines.json"

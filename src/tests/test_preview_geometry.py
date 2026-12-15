@@ -2,15 +2,15 @@
 
 Two mechanisms have to work together and must not be confused:
 
-* **A - the conversion geometry** (:func:`converter.aspect.plan_geometry`): how the source is fitted
+* **A - the conversion geometry** (:func:`atari_image_converter.aspect.plan_geometry`): how the source is fitted
   onto the target grid. With ``fit`` the source is squeezed horizontally by the pixel aspect so that it
   looks right once displayed.
-* **B - the display aspect** (:func:`converter.aspect.preview_pixel_aspect`): how wide one hardware
+* **B - the display aspect** (:func:`atari_image_converter.aspect.preview_pixel_aspect`): how wide one hardware
   pixel is drawn.
 
 A square in the source must therefore look square on screen *after* B is applied, and the bitmap must
 look exactly like it does in Altirra. The reference numbers come from measuring the emulator (see the
-``converter.aspect`` docstring).
+``atari_image_converter.aspect`` docstring).
 """
 
 from __future__ import annotations
@@ -18,14 +18,14 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from converter.aspect import (
+from atari_image_converter.aspect import (
     PAL_DISPLAY_ASPECT,
     PAL_RASTER,
     apply_geometry,
     pal_screen,
     preview_pixel_aspect,
 )
-from converter.types import AspectMode, ConversionConfig, ConversionResult
+from atari_image_converter.types import AspectMode, ConversionConfig, ConversionResult
 
 ANTIC_D = (160, 96)
 ANTIC_E = (160, 192)
@@ -177,7 +177,7 @@ def test_the_explicit_factor_still_wins_for_a_custom_grid() -> None:
 
 def test_the_conversion_is_side_effect_free() -> None:
     """Rendering a preview must not touch the bitmap the exporters write."""
-    from converter.hardware_colors import HardwareFrameRenderer
+    from atari_image_converter.hardware_colors import HardwareFrameRenderer
 
     config = ConversionConfig(aspect=AspectMode.FIT)
     source = _square_source()
@@ -194,8 +194,8 @@ def test_the_conversion_is_side_effect_free() -> None:
 
 
 def test_repeated_exports_are_byte_identical(tmp_path) -> None:
-    from converter.pipeline import export_result
-    from converter.types import ExportFormat
+    from atari_image_converter.pipeline import export_result
+    from atari_image_converter.types import ExportFormat
 
     config = ConversionConfig(export_formats=[ExportFormat.XEX])
     prepared = apply_geometry(_square_source(), config)

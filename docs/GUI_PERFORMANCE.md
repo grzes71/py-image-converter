@@ -78,7 +78,7 @@ Stage timings of the last displayed result (engine-side, ms):
 ## Escalation step 1: `sys.setswitchinterval(0.001)` (plan §7.2)
 
 The longest main-thread stall was compared between CPython's default switch interval and the GUI
-setting of 1.0 ms (`converter_gui.app.SWITCH_INTERVAL_S`, applied
+setting of 1.0 ms (`atari_image_converter_gui.app.SWITCH_INTERVAL_S`, applied
 by `create_application()`). Both runs use the same production stack and the same image:
 
 | Algorithm | Interval (ms) | Heartbeats | Mean (ms) | p95 (ms) | Max (ms) | Input p95 (ms) |

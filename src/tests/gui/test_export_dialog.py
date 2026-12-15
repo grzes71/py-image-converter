@@ -1,7 +1,7 @@
 """Export from the GUI (T4.4).
 
 The window owns only the user interaction: the save dialog asks for a folder, a name and a format, and
-``converter_gui.exporting`` decides what may be written and calls ``converter.pipeline.export_result``.
+``atari_image_converter_gui.exporting`` decides what may be written and calls ``atari_image_converter.pipeline.export_result``.
 The tests therefore replace ``QFileDialog.getSaveFileName`` with a canned answer and inspect the files
 that really appear on disk, the status bar and the error boxes.
 """
@@ -18,18 +18,18 @@ pytest.importorskip("PySide6", reason="PySide6 is not installed (install the 'gu
 
 from PySide6.QtWidgets import QFileDialog  # noqa: E402
 
-from converter.exporters.atari_bin_export import (  # noqa: E402
+from atari_image_converter.exporters.atari_bin_export import (  # noqa: E402
     ANTIC_E_BYTES,
     ANTIC_E_HEIGHT,
     ANTIC_E_WIDTH,
 )
-from converter.types import ConversionResult, ExportFormat  # noqa: E402
-from converter_gui.exporting import (  # noqa: E402
+from atari_image_converter.types import ConversionResult, ExportFormat  # noqa: E402
+from atari_image_converter_gui.exporting import (  # noqa: E402
     EXPORT_FORMATS,
     EXPORT_SUFFIX,
     dialog_filters,
 )
-from converter_gui.main_window import MainWindow  # noqa: E402
+from atari_image_converter_gui.main_window import MainWindow  # noqa: E402
 
 from gui_fakes import (  # noqa: E402
     CREATED,
@@ -290,7 +290,7 @@ def test_a_write_error_is_reported(qtbot, tmp_path: Path, monkeypatch) -> None:
     def exploding_export(*args, **kwargs):
         raise OSError("disk is full")
 
-    monkeypatch.setattr("converter_gui.exporting.export_result", exploding_export)
+    monkeypatch.setattr("atari_image_converter_gui.exporting.export_result", exploding_export)
 
     assert window.export_dialog() is False
 

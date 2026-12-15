@@ -15,7 +15,7 @@ from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtTest import QSignalSpy  # noqa: E402
 from PySide6.QtWidgets import QLabel  # noqa: E402
 
-from converter_gui.widgets.collapsible_section import (  # noqa: E402
+from atari_image_converter_gui.widgets.collapsible_section import (  # noqa: E402
     HEADER_OBJECT_NAME,
     CollapsibleSection,
 )

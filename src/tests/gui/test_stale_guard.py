@@ -21,11 +21,11 @@ import pytest
 
 pytest.importorskip("PySide6", reason="PySide6 is not installed (install the 'gui' extra)")
 
-from converter.types import ExportFormat  # noqa: E402
-from converter_gui.controllers.conversion_controller import (  # noqa: E402
+from atari_image_converter.types import ExportFormat  # noqa: E402
+from atari_image_converter_gui.controllers.conversion_controller import (  # noqa: E402
     DisplayedConversion,
 )
-from converter_gui.main_window import ExportPayload  # noqa: E402
+from atari_image_converter_gui.main_window import ExportPayload  # noqa: E402
 
 from gui_fakes import (  # noqa: E402
     REFERENCE_IMAGE,

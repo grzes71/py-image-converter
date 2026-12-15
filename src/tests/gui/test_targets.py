@@ -10,9 +10,9 @@ import pytest
 
 pytest.importorskip("PySide6", reason="PySide6 is not installed (install the 'gui' extra)")
 
-from converter.aspect import pal_screen  # noqa: E402
-from converter.types import MAX_ATARI_COLORS, ConversionConfig  # noqa: E402
-from converter_gui.targets import (  # noqa: E402
+from atari_image_converter.aspect import pal_screen  # noqa: E402
+from atari_image_converter.types import MAX_ATARI_COLORS, ConversionConfig  # noqa: E402
+from atari_image_converter_gui.targets import (  # noqa: E402
     ALL_TARGETS,
     CUSTOM,
     TARGETS,
@@ -61,7 +61,7 @@ def test_target_values(
 
 
 def test_the_pixel_aspects_come_from_the_central_pal_table() -> None:
-    """The GUI must not keep its own copy of the hardware facts (converter.aspect owns them)."""
+    """The GUI must not keep its own copy of the hardware facts (atari_image_converter.aspect owns them)."""
     for target in TARGETS:
         screen = pal_screen(target.width, target.height)
         assert screen is not None

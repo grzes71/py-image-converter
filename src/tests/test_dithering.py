@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from converter.algorithms import (
+from atari_image_converter.algorithms import (
     Atkinson,
     Bayer2,
     Bayer2v2,

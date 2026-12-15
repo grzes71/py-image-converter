@@ -1,8 +1,8 @@
 # XEX colour-register verification (plan task T0.3, defect B5)
 
 > **Status: fixed.** The register-order fix (§11.1, ANTIC D/E) and the mode-F strategy (§11.2,
-> option A) are implemented in `converter/hardware_colors.py`; the RGB → hardware colour mapping uses
-> the measured palette and the CIE94 match of the `rgb2a8` tool (`converter/atari_match.py`, see
+> option A) are implemented in `atari_image_converter/hardware_colors.py`; the RGB → hardware colour mapping uses
+> the measured palette and the CIE94 match of the `rgb2a8` tool (`atari_image_converter/atari_match.py`, see
 > `src/tests/test_atari_match.py`). The measurements and reasoning below are unchanged and remain the
 > reference for why the fix looks the way it does. `DRKMSK` masking (§11.5) is still not compensated.
 >
@@ -12,7 +12,7 @@
 
 ## 1. Question
 
-`converter/exporters/xex_export.py` builds a bootable XEX viewer. Its init routine writes five values
+`atari_image_converter/exporters/xex_export.py` builds a bootable XEX viewer. Its init routine writes five values
 to `$02C4..$02C8` (`COLOR0..COLOR4`). The plan suspected (B5) that the background belongs in `COLBK`
 (`$02C8`) and that the colours therefore appear "shifted by one" on hardware. The same file's ASM
 export comment calls the table "COLBK, COLPF0-PF3", which contradicts the XEX order.
@@ -248,7 +248,7 @@ Two different problems coincide in the F case:
    form: the values land in `COLPF0`/`COLPF1` instead of the mode-F pair, and the one non-zero value
    (`$01`) is additionally masked to `$00` by `DRKMSK` (§9).
 2. **(b) documented / design-level** — even with a corrected register order, mode F cannot show two
-   arbitrary palette colours. The converter's 2-colour palette may pick any two Atari colours
+   arbitrary palette colours. The atari_image_converter's 2-colour palette may pick any two Atari colours
    (`$00` and `$01` here), while mode F can only show two luminances of one hue. Choosing what to do
    is a design decision, not a bug fix (§11.2).
 

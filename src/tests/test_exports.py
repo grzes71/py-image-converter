@@ -7,16 +7,16 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-import converter.exporters as exporters_package
-from converter.exporters.asm_export import export_asm
-from converter.exporters.atari_bin_export import export_bin
-from converter.exporters.atari_dta_export import export_dta
-from converter.exporters.compat import check_export_compatibility
-from converter.exporters.png_export import export_png
-from converter.exporters.xex_export import export_xex, normalize_antic_mode
-from converter.hardware_colors import resolved_registers
-from converter.pipeline import convert_image, export_result
-from converter.types import (
+import atari_image_converter.exporters as exporters_package
+from atari_image_converter.exporters.asm_export import export_asm
+from atari_image_converter.exporters.atari_bin_export import export_bin
+from atari_image_converter.exporters.atari_dta_export import export_dta
+from atari_image_converter.exporters.compat import check_export_compatibility
+from atari_image_converter.exporters.png_export import export_png
+from atari_image_converter.exporters.xex_export import export_xex, normalize_antic_mode
+from atari_image_converter.hardware_colors import resolved_registers
+from atari_image_converter.pipeline import convert_image, export_result
+from atari_image_converter.types import (
     ConversionConfig,
     ConversionResult,
     DitherMethod,
@@ -434,7 +434,7 @@ def test_export_result_propagates_an_invalid_antic_mode(
 
 def test_xex_init_writes_os_shadows_at_their_real_addresses() -> None:
     """SDMCTL is $022F and SDLSTL/H are $0230/$0231 (regression: SDMCTL used to go to $0229)."""
-    from converter.exporters.xex_export import _build_init_routine
+    from atari_image_converter.exporters.xex_export import _build_init_routine
 
     code = bytes(_build_init_routine([0, 1, 2, 3], "E"))
     stores = [code[i + 1] | (code[i + 2] << 8) for i in range(len(code) - 2) if code[i] == 0x8D]

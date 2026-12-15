@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from converter.resize import resize_bilinear, resize_image, resize_lanczos, resize_nearest
-from converter.types import ResizeMethod
+from atari_image_converter.resize import resize_bilinear, resize_image, resize_lanczos, resize_nearest
+from atari_image_converter.types import ResizeMethod
 
 
 def _make_gradient(width: int, height: int) -> np.ndarray:
@@ -31,7 +31,7 @@ def test_resize_registry() -> None:
 
 def test_rounding_ignores_floating_point_noise_on_ties() -> None:
     """A .5 tie off by one ulp (BLAS-dependent) must round like the exact tie on every platform."""
-    from converter.resize import _to_uint8
+    from atari_image_converter.resize import _to_uint8
 
     exact = np.array([[[126.5, 127.5, 0.0]]])
     noisy_up = exact + 1e-12

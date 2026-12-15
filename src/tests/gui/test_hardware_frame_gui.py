@@ -14,15 +14,15 @@ pytest.importorskip("PySide6", reason="PySide6 is not installed (install the 'gu
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-import converter.hardware_colors as hardware_colors  # noqa: E402
-from converter.atari_match import PAL_RGB  # noqa: E402
-from converter.hardware_colors import (  # noqa: E402
+import atari_image_converter.hardware_colors as hardware_colors  # noqa: E402
+from atari_image_converter.atari_match import PAL_RGB  # noqa: E402
+from atari_image_converter.hardware_colors import (  # noqa: E402
     render_hardware_frame,
     resolved_registers,
 )
-from converter.types import AspectMode, ConversionConfig, ConversionResult, ExportFormat  # noqa: E402
-from converter_gui.controllers.conversion_controller import DisplayedConversion  # noqa: E402
-from converter_gui.exporting import ExportPayload, export_displayed  # noqa: E402
+from atari_image_converter.types import AspectMode, ConversionConfig, ConversionResult, ExportFormat  # noqa: E402
+from atari_image_converter_gui.controllers.conversion_controller import DisplayedConversion  # noqa: E402
+from atari_image_converter_gui.exporting import ExportPayload, export_displayed  # noqa: E402
 
 from gui_fakes import build_window, make_result, open_window  # noqa: E402
 

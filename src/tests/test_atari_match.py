@@ -1,4 +1,4 @@
-"""Tests for the ``rgb2a8`` port (``converter.atari_match``).
+"""Tests for the ``rgb2a8`` port (``atari_image_converter.atari_match``).
 
 The port has to behave like the original tool, so the tests pin the properties that matter rather
 than a few magic numbers: the measured table is the one from ``rgb2a8.cpp``, every entry maps back to
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from converter.atari_match import (
+from atari_image_converter.atari_match import (
     K1,
     K2,
     PAL_RGB,

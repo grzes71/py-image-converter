@@ -12,15 +12,15 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from converter.exporters.asm_export import export_asm
-from converter.exporters.xex_export import export_xex
-from converter.hardware_colors import (
+from atari_image_converter.exporters.asm_export import export_asm
+from atari_image_converter.exporters.xex_export import export_xex
+from atari_image_converter.hardware_colors import (
     derived_registers,
     derived_registers_from_indices,
     resolved_registers,
 )
-from converter.pipeline import export_result
-from converter.types import (
+from atari_image_converter.pipeline import export_result
+from atari_image_converter.types import (
     ConversionConfig,
     ConversionResult,
     ExportFormat,
@@ -171,7 +171,7 @@ def test_bin_png_and_dta_ignore_the_registers(tmp_path: Path) -> None:
 
 
 def test_the_png_still_shows_the_converted_palette(tmp_path: Path) -> None:
-    """The register mapping is export-only: the PNG keeps the converter's own colours."""
+    """The register mapping is export-only: the PNG keeps the atari_image_converter's own colours."""
     from PIL import Image
 
     result = _result(

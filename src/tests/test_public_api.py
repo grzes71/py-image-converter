@@ -1,11 +1,11 @@
-"""Tests for the public API surface of the ``converter`` package (T1.5).
+"""Tests for the public API surface of the ``atari_image_converter`` package (T1.5).
 
-Client code imports the engine, the result/config types and ``convert_image`` from ``converter`` rather
-than from ``converter.engine`` / ``converter.types`` / ``converter.pipeline``.
+Client code imports the engine, the result/config types and ``convert_image`` from ``atari_image_converter`` rather
+than from ``atari_image_converter.engine`` / ``atari_image_converter.types`` / ``atari_image_converter.pipeline``.
 
 The PySide6 isolation tests run in a **separate interpreter**. Inspecting ``sys.modules`` inside the
 pytest process would prove nothing: another test (now or once the GUI tests exist) may already have
-imported PySide6, while the requirement is about a fresh ``import converter``.
+imported PySide6, while the requirement is about a fresh ``import atari_image_converter``.
 """
 
 from __future__ import annotations
@@ -18,12 +18,12 @@ from pathlib import Path
 
 import pytest
 
-import converter
-import converter.engine
-import converter.pipeline
-import converter.types
-from converter import ConversionConfig, ConversionEngine, ConversionResult, convert_image
-from converter.types import DitherMethod, PaletteMethod
+import atari_image_converter
+import atari_image_converter.engine
+import atari_image_converter.pipeline
+import atari_image_converter.types
+from atari_image_converter import ConversionConfig, ConversionEngine, ConversionResult, convert_image
+from atari_image_converter.types import DitherMethod, PaletteMethod
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SRC = REPO_ROOT / "src"
@@ -34,22 +34,22 @@ PUBLIC_NAMES = ["ConversionConfig", "ConversionEngine", "ConversionResult", "con
 
 def test_public_names_are_importable_from_the_package() -> None:
     """Each re-exported name is the very object defined in its source module."""
-    assert ConversionEngine is converter.engine.ConversionEngine
-    assert ConversionConfig is converter.types.ConversionConfig
-    assert ConversionResult is converter.types.ConversionResult
-    assert convert_image is converter.pipeline.convert_image
+    assert ConversionEngine is atari_image_converter.engine.ConversionEngine
+    assert ConversionConfig is atari_image_converter.types.ConversionConfig
+    assert ConversionResult is atari_image_converter.types.ConversionResult
+    assert convert_image is atari_image_converter.pipeline.convert_image
 
 
 def test_all_advertises_exactly_the_public_api() -> None:
-    assert converter.__all__ == PUBLIC_NAMES, "sorted, so `from converter import *` is predictable"
-    assert sorted(converter.__all__) == converter.__all__
-    assert all(hasattr(converter, name) for name in converter.__all__)
+    assert atari_image_converter.__all__ == PUBLIC_NAMES, "sorted, so `from atari_image_converter import *` is predictable"
+    assert sorted(atari_image_converter.__all__) == atari_image_converter.__all__
+    assert all(hasattr(atari_image_converter, name) for name in atari_image_converter.__all__)
 
 
 def test_version_is_still_exposed() -> None:
     """The package metadata fallback survived the rewrite of ``__init__``."""
-    assert isinstance(converter.__version__, str)
-    assert converter.__version__
+    assert isinstance(atari_image_converter.__version__, str)
+    assert atari_image_converter.__version__
 
 
 def test_convert_image_reexport_runs_end_to_end() -> None:
@@ -81,14 +81,14 @@ _API_PROBE = f"""
 import json
 import sys
 
-import converter
+import atari_image_converter
 
 print(json.dumps({{
 {_PYSIDE6_FILTER}
     "public_api": sorted(
         name
         for name in ("ConversionConfig", "ConversionEngine", "ConversionResult", "convert_image")
-        if hasattr(converter, name)
+        if hasattr(atari_image_converter, name)
     ),
 }}))
 """
@@ -97,13 +97,13 @@ _CLI_PROBE = f"""
 import json
 import sys
 
-import converter
-import converter.main
+import atari_image_converter
+import atari_image_converter.main
 
 print(json.dumps({{
 {_PYSIDE6_FILTER}
-    "converter_imported": "converter" in sys.modules,
-    "cli_imported": "converter.main" in sys.modules,
+    "converter_imported": "atari_image_converter" in sys.modules,
+    "cli_imported": "atari_image_converter.main" in sys.modules,
 }}))
 """
 

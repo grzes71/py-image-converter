@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
-from converter.main import main
+from atari_image_converter.main import main
 
 if __name__ == "__main__":
     raise SystemExit(main())

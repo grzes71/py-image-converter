@@ -14,7 +14,7 @@ from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt  # noqa: E402
 from PySide6.QtGui import QColor, QImage, QPainter, QWheelEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication, QGraphicsView  # noqa: E402
 
-from converter_gui.widgets.image_preview import ZOOM_LEVELS, ImagePreview  # noqa: E402
+from atari_image_converter_gui.widgets.image_preview import ZOOM_LEVELS, ImagePreview  # noqa: E402
 
 CTRL = Qt.KeyboardModifier.ControlModifier
 

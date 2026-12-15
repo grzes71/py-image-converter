@@ -1,4 +1,4 @@
-"""Tests for the hardware frame of the ``Atari result`` preview (``converter.hardware_colors``).
+"""Tests for the hardware frame of the ``Atari result`` preview (``atari_image_converter.hardware_colors``).
 
 The preview must show what the hardware shows, so every expectation here is a colour byte turned into
 the measured PAL RGB - never a converter palette colour. The consistency test pairs the frame with a
@@ -10,8 +10,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from converter.atari_match import PAL_RGB
-from converter.hardware_colors import (
+from atari_image_converter.atari_match import PAL_RGB
+from atari_image_converter.hardware_colors import (
     HardwareFrame,
     HardwareFrameRenderer,
     arrange_registers,
@@ -20,8 +20,8 @@ from converter.hardware_colors import (
     render_hardware_frame,
     resolved_registers,
 )
-from converter.pipeline import export_result
-from converter.types import ConversionConfig, ConversionResult, ExportFormat
+from atari_image_converter.pipeline import export_result
+from atari_image_converter.types import ConversionConfig, ConversionResult, ExportFormat
 
 from xex_bytes import colour_shadows
 
@@ -330,7 +330,7 @@ def test_a_changed_mode_is_rendered_again() -> None:
 
 def test_a_change_that_does_not_touch_the_colours_hits_the_cache() -> None:
     """Dither, quantizer or size settings do not change the hardware frame of the same bitmap."""
-    from converter.types import DitherMethod, QuantizerMethod
+    from atari_image_converter.types import DitherMethod, QuantizerMethod
 
     renderer = HardwareFrameRenderer()
     result = _result(indexed=_value_strip())

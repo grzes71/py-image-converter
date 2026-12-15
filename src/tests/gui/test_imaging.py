@@ -17,9 +17,9 @@ pytest.importorskip("PySide6", reason="PySide6 is not installed (install the 'gu
 
 from PySide6.QtGui import QImage  # noqa: E402
 
-from converter.engine import ConversionEngine  # noqa: E402
-from converter.types import ConversionConfig, DitherMethod, PaletteMethod  # noqa: E402
-from converter_gui.imaging import ndarray_to_qimage  # noqa: E402
+from atari_image_converter.engine import ConversionEngine  # noqa: E402
+from atari_image_converter.types import ConversionConfig, DitherMethod, PaletteMethod  # noqa: E402
+from atari_image_converter_gui.imaging import ndarray_to_qimage  # noqa: E402
 
 REFERENCE_IMAGE = Path(__file__).resolve().parents[1] / "fixtures" / "reference.png"
 

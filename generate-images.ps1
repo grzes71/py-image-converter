@@ -91,7 +91,7 @@ foreach ($palette in $palettes)
                 $OutputFile = Join-Path $OutputDir `
                     "$BaseName-p_${palette}-d_${dither}-r_${resize}-q_${quantizer}.png"
 
-                python -m converter.main `
+                python -m atari_image_converter.main `
                     --palette $palette `
                     --dither $dither `
                     --resize $resize `

@@ -24,15 +24,15 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from converter import atari_palette
-from converter.exporters.asm_export import export_asm
-from converter.exporters.atari_bin_export import export_bin
-from converter.exporters.atari_dta_export import export_dta
-from converter.exporters.png_export import export_png
-from converter.exporters.xex_export import export_xex
-from converter.image_loader import load_image
-from converter.metrics import compute_metrics
-from converter.pipeline import (
+from atari_image_converter import atari_palette
+from atari_image_converter.exporters.asm_export import export_asm
+from atari_image_converter.exporters.atari_bin_export import export_bin
+from atari_image_converter.exporters.atari_dta_export import export_dta
+from atari_image_converter.exporters.png_export import export_png
+from atari_image_converter.exporters.xex_export import export_xex
+from atari_image_converter.image_loader import load_image
+from atari_image_converter.metrics import compute_metrics
+from atari_image_converter.pipeline import (
     build_metrics,
     choose_palette,
     compute_edges,
@@ -40,9 +40,9 @@ from converter.pipeline import (
     prepare_image,
     render_indexed,
 )
-from converter.preview import error_heatmap
-from converter.quantizer import indexed_to_rgb
-from converter.types import (
+from atari_image_converter.preview import error_heatmap
+from atari_image_converter.quantizer import indexed_to_rgb
+from atari_image_converter.types import (
     ConversionConfig,
     ConversionResult,
     DitherMethod,

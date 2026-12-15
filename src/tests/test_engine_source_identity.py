@@ -14,9 +14,9 @@ import numpy as np
 import pytest
 from PIL import Image
 
-import converter.engine as engine_module
-from converter.engine import ConversionEngine
-from converter.types import ConversionConfig, DitherMethod, PaletteMethod, SourceIdentity
+import atari_image_converter.engine as engine_module
+from atari_image_converter.engine import ConversionEngine
+from atari_image_converter.types import ConversionConfig, DitherMethod, PaletteMethod, SourceIdentity
 
 REFERENCE_IMAGE = Path(__file__).parent / "fixtures" / "reference.png"
 

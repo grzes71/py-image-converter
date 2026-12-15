@@ -2,9 +2,9 @@
 
 import numpy as np
 
-from converter.dithering import AdaptiveDither, apply_dithering
-from converter.edge_detect import detect_edges, laplacian_edges, sobel_edges
-from converter.types import DitherMethod
+from atari_image_converter.dithering import AdaptiveDither, apply_dithering
+from atari_image_converter.edge_detect import detect_edges, laplacian_edges, sobel_edges
+from atari_image_converter.types import DitherMethod
 
 
 def test_edge_detection() -> None:

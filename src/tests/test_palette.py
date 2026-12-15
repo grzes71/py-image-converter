@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from converter.palette import PopularitySelector, select_palette
-from converter.types import PaletteMethod
+from atari_image_converter.palette import PopularitySelector, select_palette
+from atari_image_converter.types import PaletteMethod
 
 
 def test_popularity_selector_returns_four_colors() -> None:

@@ -15,9 +15,9 @@ from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtGui import QGuiApplication  # noqa: E402
 from PySide6.QtWidgets import QFormLayout, QGroupBox, QLabel  # noqa: E402
 
-from converter.metrics import format_metrics  # noqa: E402
-from converter.types import ConversionResult, MetricResult  # noqa: E402
-from converter_gui.widgets.metrics_panel import (  # noqa: E402
+from atari_image_converter.metrics import format_metrics  # noqa: E402
+from atari_image_converter.types import ConversionResult, MetricResult  # noqa: E402
+from atari_image_converter_gui.widgets.metrics_panel import (  # noqa: E402
     METRICS_TITLE,
     OUTDATED_TEMPLATE,
     PLACEHOLDER_EMPTY,
