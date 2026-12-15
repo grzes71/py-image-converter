@@ -149,7 +149,7 @@ def test_the_menus_and_the_toolbar_expose_the_actions(qtbot) -> None:
     file_actions = [
         a.text().replace("&", "") for a in menus["File"].actions() if not a.isSeparator()
     ]
-    assert file_actions == ["Open…", "Export…", "Exit"]
+    assert file_actions == ["Open…", "Export…", "Export All Formats…", "Exit"]
     edit_actions = [
         a.text().replace("&", "") for a in menus["Edit"].actions() if not a.isSeparator()
     ]

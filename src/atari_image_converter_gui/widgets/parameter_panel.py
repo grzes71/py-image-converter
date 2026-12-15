@@ -45,6 +45,7 @@ from atari_image_converter.types import (
     DitherMethod,
     ExportFormat,
     PaletteMethod,
+    PaletteTable,
     QuantizerMethod,
     ResizeMethod,
 )
@@ -162,6 +163,21 @@ _DITHER_HINTS: dict[DitherMethod, str] = {
 }
 
 
+_PALETTE_TABLE_CHOICES: tuple[tuple[PaletteTable, str, str], ...] = (
+    (
+        PaletteTable.LEGACY,
+        "Legacy approximation",
+        "The converter's historical colour table (default; earlier results stay identical)",
+    ),
+    (
+        PaletteTable.PAL,
+        "Measured PAL palette",
+        "The real GTIA colours: the result, PNG and metrics match what the Atari displays",
+    ),
+)
+"""Entries of the colour table combo: value, label and tooltip."""
+
+
 def _pretty(method: ResizeMethod | PaletteMethod | QuantizerMethod | DitherMethod) -> str:
     """Display name of an enum member, derived from its value so no name is invented here."""
     return str(method.value).replace("_", " ").title()
@@ -220,6 +236,7 @@ class ParameterPanel(QWidget):
             sharpen=self.sharpen_check.isChecked(),
             sharpen_strength=self.sharpen_strength_spin.value(),
             palette=self._selected(self.palette_combo, PaletteMethod),
+            palette_table=self._selected(self.palette_table_combo, PaletteTable),
             colors=self.colors_spin.value(),
             background_index=self.background_spin.value(),
             dither=self._selected(self.dither_combo, DitherMethod),
@@ -386,6 +403,15 @@ class ParameterPanel(QWidget):
         self.palette_combo.currentIndexChanged.connect(self._on_value_changed)
         form.addRow("Selector", self.palette_combo)
 
+        self.palette_table_combo = QComboBox(group)
+        for table, label, hint in _PALETTE_TABLE_CHOICES:
+            self.palette_table_combo.addItem(label, table.value)
+            self.palette_table_combo.setItemData(
+                self.palette_table_combo.count() - 1, hint, Qt.ItemDataRole.ToolTipRole
+            )
+        self.palette_table_combo.currentIndexChanged.connect(self._on_value_changed)
+        form.addRow("Colour table", self.palette_table_combo)
+
         self.colors_spin = QSpinBox(group)
         self.colors_spin.setRange(2, MAX_ATARI_COLORS)
         self.colors_spin.valueChanged.connect(self._on_value_changed)
@@ -499,6 +525,7 @@ class ParameterPanel(QWidget):
             self.sharpen_check.setChecked(cfg.sharpen)
             self.sharpen_strength_spin.setValue(cfg.sharpen_strength)
             self._select_data(self.palette_combo, cfg.palette)
+            self._select_data(self.palette_table_combo, cfg.palette_table)
             self.colors_spin.setMaximum(self._colors_limit())
             self.colors_spin.setValue(cfg.colors)
             self.background_spin.setValue(cfg.background_index)
@@ -770,6 +797,7 @@ class ParameterPanel(QWidget):
             self.sharpen_check,
             self.sharpen_strength_spin,
             self.palette_combo,
+            self.palette_table_combo,
             self.colors_spin,
             self.background_spin,
             self.dither_combo,

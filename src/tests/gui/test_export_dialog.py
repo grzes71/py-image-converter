@@ -349,3 +349,29 @@ def test_export_of_a_real_conversion_writes_the_screen(qtbot, tmp_path: Path, mo
     written = tmp_path / "screen.bin"
     assert written.stat().st_size == ANTIC_E_BYTES
     assert window.backend.is_running is True  # the export never touches the worker thread
+
+
+# --- export all formats -------------------------------------------------
+
+
+def test_export_all_writes_every_compatible_format(qtbot, tmp_path: Path, monkeypatch) -> None:
+    window, _backend, boxes = _exporting_window(qtbot)
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args: str(tmp_path))
+
+    assert window.export_all_action.isEnabled()
+    assert window.export_all_dialog() is True
+
+    names = sorted(path.name for path in tmp_path.iterdir())
+    stem = REFERENCE_IMAGE.stem
+    assert names == sorted(f"{stem}{EXPORT_SUFFIX[fmt]}" for fmt in EXPORT_FORMATS)
+    assert boxes == []
+    assert "Exported" in window.statusBar().currentMessage()
+
+
+def test_export_all_cancelled(qtbot, monkeypatch) -> None:
+    window, _backend, boxes = _exporting_window(qtbot)
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args: "")
+
+    assert window.export_all_dialog() is False
+    assert boxes == []
+    assert "cancel" in window.statusBar().currentMessage().lower()

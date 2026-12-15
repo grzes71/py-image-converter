@@ -145,7 +145,8 @@ load Qt.
 - **Open** an image with *File > Open* (`Ctrl+O`) or drop it onto the window (PNG, BMP, GIF, JPG).
 - **Parameters**: a target preset (ANTIC E 160×192 and 160×190, ANTIC D 160×96, ANTIC F 320×192, or
   *Custom*) plus width/height, aspect ratio correction, resize, sharpen and its strength, palette,
-  colours, background index, dithering, quantizer, and the five hardware colour registers with their
+  colours, colour table (legacy or measured PAL, see [Converting against the real PAL palette](#converting-against-the-real-pal-palette)),
+  background index, dithering, quantizer, and the five hardware colour registers with their
   *Use converter palette* switch (see [Hardware colour registers](#hardware-colour-registers-xex-and-asm-exports)).
 - **Previews**: the resized source and the Atari result side by side, zoomed in 1×/2×/4×/8× steps
   (`Ctrl`+wheel also zooms), panned by dragging, with both views kept in sync. *Fit* scales the image into
@@ -225,6 +226,7 @@ and the last folder is remembered for the session.
 | `Ctrl+O` | Open an image |
 | `Ctrl+Return` | Convert now |
 | `Ctrl+E` | Export the displayed result |
+| `Ctrl+Shift+E` | Export all compatible formats into one folder |
 | `Ctrl+Q` | Close the application |
 | `Ctrl`+wheel | Zoom the preview through 1×/2×/4×/8× |
 
@@ -232,8 +234,9 @@ and the last folder is remembered for the session.
 
 - One conversion runs at a time: a newer request cancels the running one between stages, and Export stays
   disabled until the displayed result matches the settings again.
-- One format per export. The ANTIC mode for XEX is inferred from the image shape (the CLI's `--antic-mode`
-  has no GUI equivalent yet), and preview images (`--preview`) and a custom ASM label are CLI-only.
+- *Export…* writes one format; *Export All Formats…* writes every format the result supports into one
+  folder, named after the source. The ANTIC mode for XEX follows the target preset (E, D or F), and
+  preview images (`--preview`) and a custom ASM label are CLI-only.
 - Sizes outside the presets are possible (*Custom*), but the Atari formats then refuse to export until the
   result matches what the hardware can display.
 - Only PAL is modelled (no PAL/NTSC switch), and a *Custom* size needs an explicit pixel aspect before the
