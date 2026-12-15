@@ -207,20 +207,16 @@ def test_dither_uses_colours_above_the_atari_limit(
     assert int(np.count_nonzero(indexed >= 4)) > 0
 
 
-def test_adaptive_dither_may_use_fewer_colours_than_requested(dither_cache: dict) -> None:
-    """`adaptive` picks a dither per 16x16 tile, so it can stay well below N used colours.
+def test_adaptive_dither_uses_the_requested_colours(dither_cache: dict) -> None:
+    """`adaptive` dithers every tile, so like the other methods it reaches indices above 3.
 
-    Measured on this fixture: at N=8 it never leaves indices 0-3, while at N=16 it reaches index 15
-    but only for a small part of the image (175 of 3072 pixels).
+    It used to leave the whole image undithered (an unscaled gradient marked every tile as an
+    edge), which kept it at indices 0-3 even with 8 colours.
     """
-    eight = dither_cache[(8, DitherMethod.ADAPTIVE)]
-    assert int(eight.max()) <= 7
-    assert int(np.count_nonzero(eight >= 4)) == 0
-
-    sixteen = dither_cache[(16, DitherMethod.ADAPTIVE)]
-    assert int(sixteen.max()) <= 15
-    above = int(np.count_nonzero(sixteen >= 4))
-    assert 0 < above < sixteen.size
+    for n in (8, 16):
+        indexed = dither_cache[(n, DitherMethod.ADAPTIVE)]
+        assert int(indexed.max()) <= n - 1
+        assert int(np.count_nonzero(indexed >= 4)) > 0
 
 
 # --- metrics, heatmap and RGB reconstruction ----------------------------
