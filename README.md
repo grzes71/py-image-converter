@@ -69,6 +69,8 @@ python -m atari_image_converter.main input.png output.bin
 ```
 
 ### Basic Conversion
+
+For a mode F (320×192, 2 colours) executable in one go: `atari-convert photo.jpg photo.xex --target F --aspect fit`.
 Convert an image to a raw Atari `.bin` file (which is the default format):
 ```bash
 python convert.py input.png output.bin
@@ -93,6 +95,7 @@ Supported export formats:
 | :--- | :--- | :--- | :--- |
 | `input` | Path | (Required) | Path to input image (PNG/BMP/GIF/JPG). |
 | `output` | Path | (Required) | Base output path. |
+| `--target`, `-t` | `E`, `E190`, `D`, `F` | None | Screen preset: sets width/height, the XEX ANTIC mode and caps `--colors` (E = 160×192, E190 = 160×190, D = 160×96, F = 320×192 with 2 colours). Cannot be combined with `--width`/`--height`. |
 | `--width` | Integer | `160` | Output width. |
 | `--height` | Integer | `192` | Output height. |
 | `--mode` | `ANTIC_E` | `ANTIC_E` | Atari hardware display mode. |
@@ -101,6 +104,8 @@ Supported export formats:
 | `--dither` | `none`, `floyd`, `jarvis`, `stucki`, `sierra`, `sierra_lite`, `burkes`, `atkinson`, `bayer2`, `bayer4`, `bayer8`, `adaptive` | `floyd` | Dithering algorithm. |
 | `--quantizer` | `nearest`, `perceptual`, `weighted`, `adaptive` | `nearest` | Color matching and quantization method. |
 | `--resize` | `nearest`, `bilinear`, `bicubic`, `lanczos` | `lanczos` | Image resizing algorithm. |
+| `--aspect` | `disabled`, `fit`, `crop` | `disabled` | PAL pixel aspect correction (see [PAL aspect ratio](#pal-aspect-ratio-and-the-preview-geometry)). |
+| `--pixel-aspect` | Float | None | Explicit pixel aspect for sizes without a known PAL geometry. |
 | `--sharpen` | Flag | `False` | Apply an unsharp mask post-resize. |
 | `--sharpen-strength` | Float | `1.0` | Strength of the sharpening effect. |
 | `--background-index` | Integer (`0-255`) | `0` | Default Atari color index for the background. |
@@ -110,7 +115,7 @@ Supported export formats:
 | `--xex`, `-x` | Path | None | Explicit output path for Atari executable preview (.xex). |
 | `--antic-mode`, `-m` | `D`, `E`, `F`, `7`, `15`, `8` | (auto) | ANTIC mode for XEX preview. |
 | `--atari-colors` | Comma-separated hex | None | Override `COLOR0-COLOR4` (`COLPF0, COLPF1, COLPF2, COLPF3, COLBK`) in XEX/ASM (e.g. `0x00,0x04,0x0a,0x0e`); without it the registers follow the converted palette. |
-| `--config` | Path | None | Path to a JSON configuration file to load settings. |
+| `--config` | Path | None | Load settings from a JSON file; flags given next to it override the file. |
 | `--save-config` | Path | None | Path to save current pipeline settings as a JSON config file. |
 
 ---
@@ -182,8 +187,8 @@ mode - so `Atari result` matches the emulator even with *Correction: Disabled*.
 
 A *Custom* size has no hardware geometry, so the panel reports that the correction stays off until you
 enter a pixel aspect (or pick a preset); such a result is also drawn with square pixels, because no
-ANTIC mode displays it. The same settings are available to the CLI through a JSON configuration -
-`"aspect": "fit"` or `"crop"` plus an optional `"pixel_aspect": 1.5` - and are simply absent from a
+ANTIC mode displays it. The same settings are available to the CLI as `--aspect fit|crop` and `--pixel-aspect 1.5`, or
+through a JSON configuration (`"aspect": "fit"`, `"pixel_aspect": 1.5`); they are simply absent from a
 configuration that does not use them.
 
 ### Export

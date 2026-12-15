@@ -90,3 +90,25 @@ def test_bad_atari_colors_are_rejected(
 def test_short_atari_colors_warn(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main([REFERENCE, str(tmp_path / "s.xex"), "--atari-colors", "0x00,0x04"]) == 0
     assert "COLOR2-COLOR4 are set to $00" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(("target", "lms"), [("F", 0x4F), ("D", 0x4D), ("E", 0x4E)])
+def test_target_sets_size_colours_and_mode(tmp_path: Path, target: str, lms: int) -> None:
+    out = tmp_path / "s.xex"
+    assert main([REFERENCE, str(out), "--target", target, "--dither", "none"]) == 0
+    dlist = dict(_segments(out.read_bytes()))[0x3E00]
+    assert dlist[3] == lms
+
+
+def test_target_and_explicit_size_conflict(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main([REFERENCE, str(tmp_path / "s.xex"), "-t", "F", "--width", "100"]) == 2
+    assert "either --target or --width/--height" in capsys.readouterr().err
+
+
+def test_aspect_flag_reaches_the_conversion(tmp_path: Path) -> None:
+    import json
+
+    config = tmp_path / "c.json"
+    argv = [REFERENCE, str(tmp_path / "s.bin"), "--aspect", "fit", "--save-config", str(config)]
+    assert main(argv) == 0
+    assert json.loads(config.read_text())["aspect"] == "fit"
