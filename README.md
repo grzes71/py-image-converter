@@ -42,7 +42,7 @@ then skip themselves). See [GUI Application](#gui-application).
 ## Usage
 
 > The Python packages are `atari_image_converter` (core and CLI) and `atari_image_converter_gui`
-> (GUI). Before version 0.8 they were called `converter` and `converter_gui`; update any
+> (GUI). Before version 1.0.0 they were called `converter` and `converter_gui`; update any
 > `import converter` or `python -m converter` in your own scripts.
 
 You can run the tool using the CLI wrapper [convert.py](convert.py).
