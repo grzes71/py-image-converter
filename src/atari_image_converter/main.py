@@ -11,6 +11,7 @@ from atari_image_converter.exporters.xex_export import export_xex
 from atari_image_converter.hardware_colors import resolve_antic_mode, resolved_registers
 from atari_image_converter.pipeline import run_conversion
 from atari_image_converter.types import (
+    AspectMode,
     ConversionConfig,
     DitherMethod,
     ExportFormat,
@@ -88,6 +89,27 @@ def build_parser() -> argparse.ArgumentParser:
             "the converted palette"
         ),
 
+    )
+    parser.add_argument(
+        "-t",
+        "--target",
+        choices=sorted(TARGETS),
+        help=(
+            "Atari screen preset: sets the size, the ANTIC mode for XEX and caps the colours "
+            "(E = 160x192, E190 = 160x190, D = 160x96, F = 320x192 with 2 colours)"
+        ),
+    )
+    parser.add_argument(
+        "--aspect",
+        choices=[a.value for a in AspectMode],
+        default=AspectMode.DISABLED.value,
+        help="PAL pixel aspect correction: disabled (stretch), fit (letterbox) or crop",
+    )
+    parser.add_argument(
+        "--pixel-aspect",
+        type=float,
+        default=None,
+        help="Explicit pixel aspect (width/height of one pixel) for sizes without a known geometry",
     )
     parser.add_argument(
         "--label-name",
@@ -178,6 +200,15 @@ def _cli_problems(
     return problems
 
 
+TARGETS: dict[str, tuple[int, int, int, str]] = {
+    "E": (160, 192, 4, "E"),
+    "E190": (160, 190, 4, "E"),
+    "D": (160, 96, 4, "D"),
+    "F": (320, 192, 2, "F"),
+}
+"""``--target`` presets: width, height, colour limit and ANTIC mode (same as the GUI's targets)."""
+
+
 _CONFIG_FLAGS: dict[str, type] = {
     "width": int,
     "height": int,
@@ -191,6 +222,8 @@ _CONFIG_FLAGS: dict[str, type] = {
     "background_index": int,
     "preview": bool,
     "metrics": bool,
+    "aspect": AspectMode,
+    "pixel_aspect": float,
 }
 """CLI options that are also ``ConversionConfig`` fields, with the type the field holds."""
 
@@ -260,7 +293,19 @@ def main(argv: list[str] | None = None) -> int:
             metrics=args.metrics,
             export_formats=export_formats,
             atari_colors=atari_colors,
+            aspect=AspectMode(args.aspect),
+            pixel_aspect=args.pixel_aspect,
         )
+
+    if args.target:
+        if args.width != parser.get_default("width") or args.height != parser.get_default("height"):
+            print("Error: use either --target or --width/--height", file=sys.stderr)
+            return 2
+        width, height, max_colors, mode = TARGETS[args.target]
+        config.width, config.height = width, height
+        config.colors = min(config.colors, max_colors)
+        if args.antic_mode is None:
+            args.antic_mode = mode
 
     problems = _cli_problems(config, args.antic_mode, args.xex)
     if problems:
