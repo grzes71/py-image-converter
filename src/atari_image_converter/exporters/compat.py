@@ -9,12 +9,10 @@ actual export attempt.
 
 from __future__ import annotations
 
-from atari_image_converter.exporters.atari_bin_export import ANTIC_E_HEIGHT, ANTIC_E_WIDTH
+from atari_image_converter.exporters.atari_bin_export import screen_mode
 from atari_image_converter.exporters.xex_export import normalize_antic_mode
 from atari_image_converter.types import MAX_ATARI_COLORS, ConversionResult, ExportFormat, IndexedImage
 
-# ``pack_antic_e`` accepts a 192-line screen plus the 190-line variant used by some viewers.
-_ANTIC_E_HEIGHTS = (190, ANTIC_E_HEIGHT)
 # A PNG palette chunk stores 256 RGB triples.
 _PNG_MAX_COLORS = 256
 _BIN_LIKE_FORMATS = (ExportFormat.BIN, ExportFormat.ASM, ExportFormat.DTA)
@@ -35,7 +33,7 @@ def check_export_compatibility(
     if fmt is ExportFormat.PNG:
         return _check_png(result)
     if fmt in _BIN_LIKE_FORMATS:
-        return _check_antic_e(result)
+        return _check_screen(result)
     if fmt is ExportFormat.XEX:
         return _check_xex(result, antic_mode)
     return None
@@ -48,12 +46,12 @@ def _check_png(result: ConversionResult) -> str | None:
     return None
 
 
-def _check_antic_e(result: ConversionResult) -> str | None:
-    height, width = result.indexed.shape
-    if width != ANTIC_E_WIDTH or height not in _ANTIC_E_HEIGHTS:
-        allowed = " or ".join(f"{ANTIC_E_WIDTH}x{line_count}" for line_count in _ANTIC_E_HEIGHTS)
-        return f"ANTIC E requires {allowed} (got {width}x{height})"
-    return _check_indices(result.indexed, bits=2)
+def _check_screen(result: ConversionResult) -> str | None:
+    try:
+        _mode, bits = screen_mode(result.indexed)
+    except ValueError as exc:
+        return str(exc)
+    return _check_indices(result.indexed, bits=bits)
 
 
 def _check_xex(result: ConversionResult, antic_mode: str | None) -> str | None:

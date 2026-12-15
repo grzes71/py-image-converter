@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from atari_image_converter.exporters.atari_bin_export import pack_antic_e
+from atari_image_converter.exporters.atari_bin_export import pack_screen
 from atari_image_converter.hardware_colors import GTIA_REGISTERS
 from atari_image_converter.types import IndexedImage
 
@@ -24,11 +24,12 @@ def export_asm(
     needs the registers, because there the file itself has to produce the picture.
     """
     path = Path(path)
-    screen_data = pack_antic_e(indexed)
+    mode, screen_data = pack_screen(indexed)
     h, w = indexed.shape
+    bits = 1 if mode == "F" else 2
     lines = [
-        f"; Generated screen data for ANTIC mode E",
-        f"; {w}x{h}, 2bpp",
+        f"; Generated screen data for ANTIC mode {mode}",
+        f"; {w}x{h}, {bits}bpp",
         f"{label} = ${load_address:04X}",
         "",
         f"    .org ${load_address:04X}",

@@ -197,7 +197,7 @@ def test_an_incompatible_path_is_refused_with_a_reason(qtbot, tmp_path: Path, mo
     assert len(boxes) == 1
     title, message = boxes[0]
     assert title == "Cannot export"
-    assert "ANTIC E requires" in message
+    assert "raw screen export supports" in message
     assert "failed" in window.statusBar().currentMessage().lower()
 
 

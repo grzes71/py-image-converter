@@ -35,9 +35,9 @@ def test_antic_mode_applies_to_the_main_xex_output(tmp_path: Path) -> None:
     ("args", "message"),
     [
         (["--colors", "1"], "colors must be between 2 and 256"),
-        (["--colors", "8"], "BIN export holds at most 4 colours"),
+        (["--colors", "8"], "BIN export in ANTIC E holds at most 4 colours"),
         (["--width", "0"], "width must be >= 1"),
-        (["--width", "161"], "BIN export needs a 160x192 or 160x190 screen"),
+        (["--width", "161"], "BIN export needs a 160x192, 160x190 (ANTIC E)"),
         (["--background-index", "300"], "background_index must be between 0 and 255"),
     ],
 )

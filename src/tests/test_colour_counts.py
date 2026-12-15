@@ -396,13 +396,13 @@ def test_atari_bin_formats_reject_more_than_four_colours(
 
 
 @pytest.mark.parametrize(("name", "exporter"), BIN_EXPORTERS)
-@pytest.mark.parametrize("height", [96, 100, 191])
+@pytest.mark.parametrize("height", [100, 191, 97])
 def test_atari_bin_formats_reject_unsupported_heights(
     tmp_path: Path, name: str, exporter: Callable[..., None], height: int
 ) -> None:
     indexed = np.zeros((height, 160), dtype=np.uint8)
 
-    with pytest.raises(ValueError, match="160x190"):
+    with pytest.raises(ValueError, match="raw screen export supports"):
         exporter(indexed, tmp_path / f"screen_{name}_{height}")
 
 
