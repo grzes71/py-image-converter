@@ -10,16 +10,16 @@
           "size": 7680
         },
         "screen.dta": {
-          "sha256": "d67b018737f73844cf10ea237b8fc32868fc2abacbef2495992ddca2ab69fb88",
-          "size": 43281
+          "sha256": "f260a920e0209b7c0fd9cb19dcec28453d6b9c844d1d6b38c28c7412ade9a508",
+          "size": 42796
         },
         "screen.png": {
-          "sha256": "43f2b1f187b01f53b9f266d5224f3b632b3e75cd077030ad8473119c8b241278",
-          "size": 1338
+          "pixels": "160x192 P",
+          "sha256": "1859a22e0284156eb529d70ee507fc17b860223b64b91366d6d489c0058a7e62"
         },
         "screen.s": {
-          "sha256": "930e1aed29d8343fc97626106184290c44db1c75c536706829019991d8fa42c7",
-          "size": 43426
+          "sha256": "ea40f08c5e81662222492133baef660e10b04cc790851c6e76eab9ef3f5f47ab",
+          "size": 42936
         },
         "screen.xex": {
           "sha256": "8358756a5e3a5e88224668c4b5dc70f3312f42cfd8deb68f3544a40984aa969a",
@@ -43,8 +43,8 @@
       ],
       "files": {
         "screen.s": {
-          "sha256": "3e0d177b2732810c0fb96a03b718c74db492dfb964f1b5da90851c19f7d1a7dc",
-          "size": 43327
+          "sha256": "c2c540f4bf1432c9b8aabc848a57dde15acb40110ddb52aec48655a71531e5f3",
+          "size": 42841
         }
       },
       "note": "ASM export without --label-name (default SCREEN_<INPUT_STEM> name)",
@@ -115,8 +115,8 @@
           "size": 7680
         },
         "settings.json": {
-          "sha256": "4b02592e68572e08be483f3d71179c35504e609437fc08cbd0b21c788fa52df9",
-          "size": 361
+          "sha256": "91b70d5d9538d79e45f62bd225c455340fa498bf36f1c9391e38f10644d02d64",
+          "size": 344
         }
       },
       "note": "--save-config output, then a second run that loads that file",
@@ -222,20 +222,20 @@
           "size": 7680
         },
         "screen_preview/screen_compare.png": {
-          "sha256": "eb61e6612160fe2e12a8a8444cfcc2fa85c9bc9f4214fdb377beb895c7515ad9",
-          "size": 1762
+          "pixels": "322x192 RGB",
+          "sha256": "5459f05e5210680867f51d1fcac37ee8bd58b455a22fb60f2147da8adc74bb3b"
         },
         "screen_preview/screen_error.png": {
-          "sha256": "2125e70cba8da21d01c208594625a4ec210c4dc21f87274bd1ab6c7b4a78b794",
-          "size": 3404
+          "pixels": "160x192 RGB",
+          "sha256": "c8d6d4bdbb1c9c9dcdddfa12b085e98ca4c706f52cde21e595062f063cbd0a8e"
         },
         "screen_preview/screen_x2.png": {
-          "sha256": "119db09d151b346e2c228a02cb3e0ce90756c83ed3db822d56194d8294e1ee64",
-          "size": 1728
+          "pixels": "320x384 RGB",
+          "sha256": "c8cd6a0b7bf5fb33a8300385504771597932962f9c1d019b7ce4f0d8a8754320"
         },
         "screen_preview/screen_x4.png": {
-          "sha256": "36afd215fa1272da214e3e06ca2fb826373e5dd715406e6815cc07d2ed8fcb6e",
-          "size": 3755
+          "pixels": "640x768 RGB",
+          "sha256": "246211b325516addb505d48d0bbf7deb255d1f74c1f47f6e86c72519a0b1a0ce"
         }
       },
       "note": "dither=none with preview images (B3: previews use range(N) instead of the palette)",
@@ -297,8 +297,8 @@
       ],
       "files": {
         "screen.png": {
-          "sha256": "cf1f8c3b9a8971d55bb2cb6dd0b56b91922c22665c621f6ace98d3eb95cf86ee",
-          "size": 1655
+          "pixels": "160x192 P",
+          "sha256": "92ea11516901641547694b9c6604cda30cd46e40a43ac7fa6783046ebbf080cb"
         }
       },
       "note": "PNG export with an ordered dither and the octree palette",
@@ -339,12 +339,12 @@
       ],
       "files": {
         "preview_d.xex": {
-          "sha256": "d5663caed10565cdde00081f5a6c7e2c249dd88be845e1abc6117a198c0c84ac",
+          "sha256": "2920be4919a8e8408ac680784b6e97e62e84e0f5f0aa6d6f21036a1b629f6b9b",
           "size": 4007
         },
         "screen.png": {
-          "sha256": "186cf0cd5cc270918ef15d47a9fd19ed2277811a7a28307c1b29d8a3d37aa36b",
-          "size": 1310
+          "pixels": "160x96 P",
+          "sha256": "f301f6b1bca3a4c94dc1b0e8da9deb1e6f6dae831911245d8163025571493e95"
         }
       },
       "note": "Separate -x XEX output in ANTIC mode D (160x96, PNG main output)",
@@ -393,8 +393,8 @@
           "size": 7961
         },
         "screen.png": {
-          "sha256": "31bcca0c2c3525b28bb87dd044a117a5497efce95491c4873e084db0bee63a25",
-          "size": 1437
+          "pixels": "320x192 P",
+          "sha256": "39548448099da625617313ed7d75ce7b3b1a2f4ddd7302e63ff4ef200c64c2ff"
         }
       },
       "note": "Separate -x XEX output in ANTIC mode F (320x192, 2 colours, 1bpp)",
@@ -413,5 +413,5 @@
     "file": "reference.png",
     "sha256": "398258a36eb493e0ae24947bae0bef0bfa612a59b9c6cded71f2e1baa3704285"
   },
-  "version": 1
+  "version": 2
 }

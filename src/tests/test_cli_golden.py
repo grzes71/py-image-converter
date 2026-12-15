@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from converter.main import main
 
@@ -30,7 +31,7 @@ GOLDEN_FILE = FIXTURES_DIR / "golden" / "cli_golden.json"
 REFERENCE_IMAGE = FIXTURES_DIR / "reference.png"
 
 UPDATE_ENV_VAR = "ATARI_UPDATE_GOLDEN"
-GOLDEN_VERSION = 1
+GOLDEN_VERSION = 2
 
 
 @dataclass(frozen=True)
@@ -311,13 +312,29 @@ def _collect_files(directory: Path) -> dict[str, dict[str, object]]:
     """Hash every file below a directory, keyed by POSIX-style relative path."""
     paths = sorted(directory.rglob("*"), key=lambda item: item.as_posix())
     return {
-        path.relative_to(directory).as_posix(): {
-            "size": path.stat().st_size,
-            "sha256": _sha256_file(path),
-        }
+        path.relative_to(directory).as_posix(): _fingerprint(path)
         for path in paths
         if path.is_file()
     }
+
+
+def _fingerprint(path: Path) -> dict[str, object]:
+    """Size and hash of one output file.
+
+    PNG files are compared by their decoded content (mode, size, palette and pixels): the encoded
+    bytes depend on the zlib build bundled with Pillow, which differs between versions and
+    platforms although the image is the same. Every other file is hashed byte for byte.
+    """
+    if path.suffix.lower() != ".png":
+        return {"size": path.stat().st_size, "sha256": _sha256_file(path)}
+    with Image.open(path) as image:
+        digest = hashlib.sha256()
+        digest.update(f"{image.mode}:{image.width}x{image.height}".encode())
+        palette = image.getpalette()
+        if palette is not None:
+            digest.update(bytes(palette))
+        digest.update(image.tobytes())
+        return {"pixels": f"{image.width}x{image.height} {image.mode}", "sha256": digest.hexdigest()}
 
 
 def _run_case(

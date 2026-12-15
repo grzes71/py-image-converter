@@ -16,7 +16,7 @@ def load_config(path: str | Path) -> ConversionConfig:
 
 def save_config(config: ConversionConfig, path: str | Path) -> None:
     """Save conversion settings to a JSON file."""
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(config.to_dict(), f, indent=4)
 
 
