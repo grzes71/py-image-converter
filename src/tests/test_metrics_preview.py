@@ -7,9 +7,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from converter.metrics import compute_mse, compute_metrics, compute_ssim
-from converter.preview import error_heatmap, generate_previews, side_by_side, upscale_nearest
-from converter.quantizer import indexed_to_rgb
+from atari_image_converter.metrics import compute_mse, compute_metrics, compute_ssim
+from atari_image_converter.preview import error_heatmap, generate_previews, side_by_side, upscale_nearest
+from atari_image_converter.quantizer import indexed_to_rgb
 
 
 def test_metrics_computation() -> None:

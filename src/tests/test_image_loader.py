@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from converter.image_loader import load_image
+from atari_image_converter.image_loader import load_image
 
 
 def test_load_png(tmp_path: Path) -> None:

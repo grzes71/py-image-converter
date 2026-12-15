@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from converter.exporters.atari_bin_export import ANTIC_E_BYTES, pack_antic_e, unpack_bin
+from atari_image_converter.exporters.atari_bin_export import ANTIC_E_BYTES, pack_antic_e, unpack_bin
 
 
 def test_bin_round_trip() -> None:

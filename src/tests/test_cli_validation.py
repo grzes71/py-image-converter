@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from converter.main import main
+from atari_image_converter.main import main
 
 REFERENCE = (Path(__file__).parent / "fixtures" / "reference.png").as_posix()
 

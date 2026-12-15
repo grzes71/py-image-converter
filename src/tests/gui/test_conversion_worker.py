@@ -17,16 +17,16 @@ pytest.importorskip("PySide6", reason="PySide6 is not installed (install the 'gu
 
 from PySide6.QtTest import QSignalSpy  # noqa: E402
 
-from converter.engine import ConversionCancelled  # noqa: E402
-from converter.types import (  # noqa: E402
+from atari_image_converter.engine import ConversionCancelled  # noqa: E402
+from atari_image_converter.types import (  # noqa: E402
     ConversionConfig,
     ConversionResult,
     DitherMethod,
     PaletteMethod,
     SourceIdentity,
 )
-from converter_gui.workers.base import ConversionBackend  # noqa: E402
-from converter_gui.workers.conversion_worker import QThreadBackend  # noqa: E402
+from atari_image_converter_gui.workers.base import ConversionBackend  # noqa: E402
+from atari_image_converter_gui.workers.conversion_worker import QThreadBackend  # noqa: E402
 
 REFERENCE_IMAGE = Path(__file__).resolve().parents[1] / "fixtures" / "reference.png"
 GUI_THREAD = threading.get_ident()

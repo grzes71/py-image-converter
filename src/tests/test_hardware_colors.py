@@ -1,4 +1,4 @@
-"""Tests for the hardware colour registers (`converter.hardware_colors`).
+"""Tests for the hardware colour registers (`atari_image_converter.hardware_colors`).
 
 The register *order* is the part that used to be wrong (``docs/XEX_COLOR_REGISTERS.md`` §8.1), so the
 arrangement is pinned to explicit numbers per mode instead of "the list was returned".
@@ -9,8 +9,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from converter.atari_match import nearest_hardware_color
-from converter.hardware_colors import (
+from atari_image_converter.atari_match import nearest_hardware_color
+from atari_image_converter.hardware_colors import (
     GTIA_REGISTERS,
     REGISTER_COUNT,
     REGISTER_NAMES,
@@ -22,7 +22,7 @@ from converter.hardware_colors import (
     resolved_registers,
     resolve_antic_mode,
 )
-from converter.types import ConversionConfig, ConversionResult
+from atari_image_converter.types import ConversionConfig, ConversionResult
 
 
 def _result(
@@ -157,7 +157,7 @@ def test_derived_registers_respect_the_mode_capacity() -> None:
 
 def test_converter_indices_are_translated_through_their_rgb() -> None:
     """``0xEC`` is a converter-table position, not a hardware colour: it must not reach a register."""
-    from converter import atari_palette
+    from atari_image_converter import atari_palette
 
     indices = [0x00, 0xEC, 0xB2, 0xAB]
     registers = derived_registers_from_indices(indices, "E")

@@ -70,17 +70,17 @@ def test_pyside6_is_not_a_hard_dependency() -> None:
 
 
 def test_the_entry_points_are_registered() -> None:
-    assert _PROJECT["gui-scripts"]["atari-convert-gui"] == "converter_gui.app:main"
-    assert _PROJECT["scripts"]["atari-convert"] == "converter.main:main"
+    assert _PROJECT["gui-scripts"]["atari-convert-gui"] == "atari_image_converter_gui.app:main"
+    assert _PROJECT["scripts"]["atari-convert"] == "atari_image_converter.main:main"
 
 
 def test_the_packaging_pattern_covers_the_gui_package() -> None:
     include = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     pattern = include["tool"]["setuptools"]["packages"]["find"]["include"][0]
 
-    assert pattern == "converter*"
-    assert Path("converter_gui").match(pattern)
-    assert (SRC / "converter_gui" / "__init__.py").is_file()
+    assert pattern == "atari_image_converter*"
+    assert Path("atari_image_converter_gui").match(pattern)
+    assert (SRC / "atari_image_converter_gui" / "__init__.py").is_file()
 
 
 def test_the_gui_entry_point_resolves_to_a_callable() -> None:
@@ -101,7 +101,7 @@ def test_the_cli_runs_without_pyside6(tmp_path: Path) -> None:
 import json
 import sys
 
-from converter.main import main
+from atari_image_converter.main import main
 
 code = main([sys.argv[1], sys.argv[2], "--dither", "none", "--palette", "median_cut"])
 print(json.dumps({
@@ -120,17 +120,17 @@ print(json.dumps({
 
 
 def test_importing_the_gui_package_needs_no_pyside6() -> None:
-    """``converter_gui/__init__`` stays Qt-free; only the modules inside it import PySide6."""
+    """``atari_image_converter_gui/__init__`` stays Qt-free; only the modules inside it import PySide6."""
     probe = (
         _BLOCK_PYSIDE6
         + """
-import converter_gui
+import atari_image_converter_gui
 
-print(converter_gui.__name__)
+print(atari_image_converter_gui.__name__)
 """
     )
 
     completed = _run(probe)
 
     assert completed.returncode == 0, completed.stderr
-    assert completed.stdout.strip() == "converter_gui"
+    assert completed.stdout.strip() == "atari_image_converter_gui"

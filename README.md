@@ -34,25 +34,29 @@ python -m pip install -e ".[gui]"        # the GUI alone
 python -m pip install -e ".[dev,gui]"    # the GUI plus the development tools
 ```
 
-The CLI never imports PySide6, so `python -m converter` keeps working without the extra (the GUI tests
+The CLI never imports PySide6, so `python -m atari_image_converter` keeps working without the extra (the GUI tests
 then skip themselves). See [GUI Application](#gui-application).
 
 ---
 
 ## Usage
 
+> The Python packages are `atari_image_converter` (core and CLI) and `atari_image_converter_gui`
+> (GUI). Before version 1.0.0 they were called `converter` and `converter_gui`; update any
+> `import converter` or `python -m converter` in your own scripts.
+
 You can run the tool using the CLI wrapper [convert.py](convert.py).
 
 You can also run it as a Python module:
 
 ```bash
-python -m converter input.png output.bin
+python -m atari_image_converter input.png output.bin
 ```
 
 Equivalent module form:
 
 ```bash
-python -m converter.main input.png output.bin
+python -m atari_image_converter.main input.png output.bin
 ```
 
 ### Basic Conversion
@@ -114,11 +118,11 @@ Any of these starts the application (see [Installation](#installation) for the `
 
 ```bash
 atari-convert-gui        # console script installed with the package
-python -m converter_gui  # the same entry point as a module
+python -m atari_image_converter_gui  # the same entry point as a module
 python convert_gui.py    # launcher for a source checkout
 ```
 
-The CLI stays independent of the GUI: `atari-convert`, `python -m converter` and `python convert.py` never
+The CLI stays independent of the GUI: `atari-convert`, `python -m atari_image_converter` and `python convert.py` never
 load Qt.
 
 ### What it does
@@ -149,7 +153,7 @@ load Qt.
 Atari pixels are not square, so stretching an image onto the target grid changes the proportions of
 everything in it. Two independent things use the same table, and both were measured by rendering an
 exported `.xex` in PAL Altirra and reading the emulator's display rectangle (336×240 output shown in a
-1.3:1 box, see the comment in `converter/aspect.py`):
+1.3:1 box, see the comment in `atari_image_converter/aspect.py`):
 
 | Mode | Grid | Pixel aspect (PAL) | Whole picture |
 | :--- | ---: | ---: | ---: |
@@ -220,7 +224,7 @@ and the last folder is remembered for the session.
 - Only PAL is modelled (no PAL/NTSC switch), and a *Custom* size needs an explicit pixel aspect before the
   correction does anything - the panel says so instead of guessing a factor.
 - A *Custom* size that matches no ANTIC mode cannot be exported as `.xex`; the *Atari result* view then
-  falls back to the converter's own palette colours, because there is no hardware interpretation to show.
+  falls back to the atari_image_converter's own palette colours, because there is no hardware interpretation to show.
 
 Implementation details and the responsiveness measurements live in
 [docs/GUI_IMPLEMENTATION_PLAN.md](docs/GUI_IMPLEMENTATION_PLAN.md) and
@@ -243,7 +247,7 @@ cannot show anything without those values, which is why the exporters always wri
 - The CLI does the same through `--atari-colors` (override) or a JSON configuration; without either
   the registers follow the converted palette.
 
-The data formats keep the converter's own colours (a `.png` is an image file, not a screen): only the
+The data formats keep the atari_image_converter's own colours (a `.png` is an image file, not a screen): only the
 `.xex` viewer, which has to produce the picture on the Atari, and the `Atari result` preview speak in
 hardware colours.
 
@@ -329,7 +333,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\generate-images.ps1 -InputFile "C:\temp\image.png" -OutputDir "C:\temp\out" -Height 192 -Width 160
 ```
 
-The script invokes `python -m converter.main` for each algorithm combination and writes `.png` files to the selected output directory.
+The script invokes `python -m atari_image_converter.main` for each algorithm combination and writes `.png` files to the selected output directory.
 
 ---
 
@@ -373,7 +377,7 @@ py-image-converter/
 ├── convert_gui.py         # GUI launcher for a source checkout
 ├── docs/                  # GUI plan, performance measurements, format notes
 └── src/
-    ├── converter/
+    ├── atari_image_converter/
     │   ├── main.py            # CLI argument parsing and configuration orchestration
     │   ├── aspect.py          # PAL pixel aspect ratio correction (geometry stage)
     │   ├── atari_match.py     # RGB -> nearest measured Atari colour (rgb2a8 port)
@@ -394,7 +398,7 @@ py-image-converter/
     │   ├── preview.py         # Generates upscaled comparison images and heatmaps
     │   ├── algorithms/        # Mathematical definitions of dithering masks
     │   └── exporters/         # Exporters for PNG, BIN, ASM, DTA, XEX
-    ├── converter_gui/         # PySide6 application (optional "gui" extra)
+    ├── atari_image_converter_gui/ # PySide6 application (optional "gui" extra)
     │   ├── app.py             # Application start-up and entry point
     │   ├── main_window.py     # Window, actions, layout and controller wiring
     │   ├── exporting.py       # Format table and compatibility checks for Export

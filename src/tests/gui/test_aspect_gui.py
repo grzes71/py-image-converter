@@ -16,15 +16,15 @@ pytest.importorskip("PySide6", reason="PySide6 is not installed (install the 'gu
 from PySide6.QtGui import QColor, QImage  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from converter.aspect import preview_pixel_aspect  # noqa: E402
-from converter.types import AspectMode, ConversionConfig  # noqa: E402
-from converter_gui.controllers.conversion_controller import (  # noqa: E402
+from atari_image_converter.aspect import preview_pixel_aspect  # noqa: E402
+from atari_image_converter.types import AspectMode, ConversionConfig  # noqa: E402
+from atari_image_converter_gui.controllers.conversion_controller import (  # noqa: E402
     DisplayedConversion,
     image_key,
 )
-from converter_gui.targets import get_target  # noqa: E402
-from converter_gui.widgets.image_preview import ZOOM_LEVELS, ImagePreview  # noqa: E402
-from converter_gui.widgets.parameter_panel import (  # noqa: E402
+from atari_image_converter_gui.targets import get_target  # noqa: E402
+from atari_image_converter_gui.widgets.image_preview import ZOOM_LEVELS, ImagePreview  # noqa: E402
+from atari_image_converter_gui.widgets.parameter_panel import (  # noqa: E402
     ASPECT_CHOICES,
     ParameterPanel,
 )

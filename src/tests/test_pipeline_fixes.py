@@ -21,12 +21,12 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from converter.histogram import compute_local_variance
-from converter.metrics import compute_metrics
-from converter.pipeline import convert_image, export_result
-from converter.preview import generate_previews
-from converter.quantizer import quantize, quantize_adaptive
-from converter.types import ConversionConfig, DitherMethod, PaletteMethod, QuantizerMethod
+from atari_image_converter.histogram import compute_local_variance
+from atari_image_converter.metrics import compute_metrics
+from atari_image_converter.pipeline import convert_image, export_result
+from atari_image_converter.preview import generate_previews
+from atari_image_converter.quantizer import quantize, quantize_adaptive
+from atari_image_converter.types import ConversionConfig, DitherMethod, PaletteMethod, QuantizerMethod
 
 REFERENCE_IMAGE = Path(__file__).parent / "fixtures" / "reference.png"
 

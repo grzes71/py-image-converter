@@ -2,9 +2,9 @@
 
 import numpy as np
 
-from converter.palette import MedianCutSelector, OctreeSelector, PerceptualSelector
-from converter.quantizer import quantize, quantize_adaptive, quantize_perceptual
-from converter.types import QuantizerMethod
+from atari_image_converter.palette import MedianCutSelector, OctreeSelector, PerceptualSelector
+from atari_image_converter.quantizer import quantize, quantize_adaptive, quantize_perceptual
+from atari_image_converter.types import QuantizerMethod
 
 
 def test_quantizer_modes() -> None:

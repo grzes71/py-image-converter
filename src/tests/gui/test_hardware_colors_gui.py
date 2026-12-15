@@ -16,15 +16,15 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from converter.hardware_colors import derived_registers, resolved_registers  # noqa: E402
-from converter.types import (  # noqa: E402
+from atari_image_converter.hardware_colors import derived_registers, resolved_registers  # noqa: E402
+from atari_image_converter.types import (  # noqa: E402
     ConversionConfig,
     ConversionResult,
     ExportFormat,
 )
-from converter_gui.controllers.conversion_controller import DisplayedConversion  # noqa: E402
-from converter_gui.exporting import ExportPayload, export_displayed  # noqa: E402
-from converter_gui.widgets.parameter_panel import ParameterPanel  # noqa: E402
+from atari_image_converter_gui.controllers.conversion_controller import DisplayedConversion  # noqa: E402
+from atari_image_converter_gui.exporting import ExportPayload, export_displayed  # noqa: E402
+from atari_image_converter_gui.widgets.parameter_panel import ParameterPanel  # noqa: E402
 
 from gui_fakes import build_window  # noqa: E402
 

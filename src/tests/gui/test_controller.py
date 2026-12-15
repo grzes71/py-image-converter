@@ -19,21 +19,21 @@ from PIL import Image  # noqa: E402
 from PySide6.QtCore import QObject, Signal  # noqa: E402
 from PySide6.QtTest import QSignalSpy  # noqa: E402
 
-from converter.pipeline import convert_image  # noqa: E402
-from converter.types import (  # noqa: E402
+from atari_image_converter.pipeline import convert_image  # noqa: E402
+from atari_image_converter.types import (  # noqa: E402
     ConversionConfig,
     ConversionResult,
     DitherMethod,
     ExportFormat,
     SourceIdentity,
 )
-from converter_gui.controllers.conversion_controller import (  # noqa: E402
+from atari_image_converter_gui.controllers.conversion_controller import (  # noqa: E402
     ConversionController,
     DisplayedConversion,
     image_key,
 )
-from converter_gui.workers.base import ConversionBackend  # noqa: E402
-from converter_gui.workers.conversion_worker import QThreadBackend  # noqa: E402
+from atari_image_converter_gui.workers.base import ConversionBackend  # noqa: E402
+from atari_image_converter_gui.workers.conversion_worker import QThreadBackend  # noqa: E402
 
 REFERENCE_IMAGE = Path(__file__).resolve().parents[1] / "fixtures" / "reference.png"
 

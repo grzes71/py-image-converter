@@ -5,9 +5,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from converter.exporters.atari_bin_export import ANTIC_E_BYTES, unpack_bin
-from converter.pipeline import convert_image, export_result
-from converter.types import ConversionConfig, DitherMethod, ExportFormat
+from atari_image_converter.exporters.atari_bin_export import ANTIC_E_BYTES, unpack_bin
+from atari_image_converter.pipeline import convert_image, export_result
+from atari_image_converter.types import ConversionConfig, DitherMethod, ExportFormat
 
 
 def test_full_pipeline(tmp_path: Path) -> None:

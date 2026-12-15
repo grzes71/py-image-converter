@@ -12,8 +12,8 @@ from typing import get_type_hints
 
 import pytest
 
-from converter.types import ConversionConfig
-from converter_gui.workers.base import ConversionBackend, SignalLike
+from atari_image_converter.types import ConversionConfig
+from atari_image_converter_gui.workers.base import ConversionBackend, SignalLike
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SRC = REPO_ROOT / "src"
@@ -91,7 +91,7 @@ def test_the_protocol_module_does_not_import_qt() -> None:
 import json
 import sys
 
-from converter_gui.workers.base import ConversionBackend
+from atari_image_converter_gui.workers.base import ConversionBackend
 
 print(json.dumps({
     "protocol": ConversionBackend.__name__,

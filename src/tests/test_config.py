@@ -8,9 +8,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from converter.config import load_config, save_config, validate_config
-from converter.quantizer import indexed_to_rgb
-from converter.types import (
+from atari_image_converter.config import load_config, save_config, validate_config
+from atari_image_converter.quantizer import indexed_to_rgb
+from atari_image_converter.types import (
     MAX_ATARI_COLORS,
     ConversionConfig,
     ConversionResult,

@@ -16,7 +16,7 @@ pytest.importorskip("PySide6", reason="PySide6 is not installed (install the 'gu
 from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtWidgets import QComboBox, QGroupBox  # noqa: E402
 
-from converter.types import (  # noqa: E402
+from atari_image_converter.types import (  # noqa: E402
     MAX_ATARI_COLORS,
     AspectMode,
     ConversionConfig,
@@ -26,8 +26,8 @@ from converter.types import (  # noqa: E402
     QuantizerMethod,
     ResizeMethod,
 )
-from converter_gui.limits import MAX_PNG_COLORS  # noqa: E402
-from converter_gui.widgets.parameter_panel import (  # noqa: E402
+from atari_image_converter_gui.limits import MAX_PNG_COLORS  # noqa: E402
+from atari_image_converter_gui.widgets.parameter_panel import (  # noqa: E402
     ASPECT_GROUP_TITLE,
     ATARI_GROUP_TITLE,
     ATARI_REGISTER_COUNT,

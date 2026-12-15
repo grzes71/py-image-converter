@@ -3,7 +3,7 @@
 Freeze the byte-exact behaviour of the command line interface *before* the pipeline refactoring
 starts (plan task T0.1), so that any unintended behavioural change shows up as a hash mismatch.
 
-Every case runs ``converter.main.main()`` in-process against the committed reference image and
+Every case runs ``atari_image_converter.main.main()`` in-process against the committed reference image and
 hashes every file it produces. ``{input}`` and ``{out}`` in the argument templates are replaced
 with the reference image path and a per-case temporary directory.
 
@@ -24,7 +24,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from converter.main import main
+from atari_image_converter.main import main
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 GOLDEN_FILE = FIXTURES_DIR / "golden" / "cli_golden.json"

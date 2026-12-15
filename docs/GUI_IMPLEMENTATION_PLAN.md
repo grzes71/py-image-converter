@@ -4,7 +4,7 @@
 > follow-up), T1.4 and T1.7 are accepted; **T1.5 and T1.6 are not started**. The checklist in §17 and the
 > progress log in §20 are the authoritative status.
 >
-> Basis: direct inspection of `src/converter/**`, `src/tests/**`, `pyproject.toml`,
+> Basis: direct inspection of `src/atari_image_converter/**`, `src/tests/**`, `pyproject.toml`,
 > `convert.py`, `.github/workflows/release-on-pr-close.yml`, plus a read-only timing /
 > behaviour probe executed against the current code.
 >
@@ -26,10 +26,10 @@
 
 ## 1. Executive summary
 
-The converter already has a usable seam for a GUI: `converter.pipeline.convert_image()` performs
+The atari_image_converter already has a usable seam for a GUI: `atari_image_converter.pipeline.convert_image()` performs
 the whole conversion **in memory** and returns a `ConversionResult` (indexed image, palette
 indices, palette RGB, resized source, optional metrics). Export is a separate step
-(`export_result()`). The CLI (`converter.main`) is a thin argparse layer on top.
+(`export_result()`). The CLI (`atari_image_converter.main`) is a thin argparse layer on top.
 
 Therefore the plan is **incremental**:
 
@@ -41,7 +41,7 @@ Therefore the plan is **incremental**:
    and add a new `ConversionEngine` with per-stage caching, frozen (immutable) cached arrays,
    source fingerprinting, cancellation checkpoints and timings.
    The CLI keeps calling `convert_image()`/`run_conversion()` unchanged.
-3. **Phase 2–4 – GUI** in a separate package `src/converter_gui/` (PySide6 is an *optional*
+3. **Phase 2–4 – GUI** in a separate package `src/atari_image_converter_gui/` (PySide6 is an *optional*
    dependency; the CLI never imports Qt).
 4. **Phase 5 – packaging** (optional extra `gui`, `gui-scripts` entry point, PyInstaller build).
 5. **Phase 6 – colour fidelity** (real NTSC/PAL palettes, XEX register fix) and **Phase 7 –
@@ -61,12 +61,12 @@ algorithms. Caching makes all non-dither parameter tweaks cheap and makes some c
 
 ```text
 py-image-converter/
-├── convert.py                 # launcher: adds ./src to sys.path, calls converter.main.main()
-├── pyproject.toml             # setuptools + setuptools-scm, packages found in src/, include converter*
+├── convert.py                 # launcher: adds ./src to sys.path, calls atari_image_converter.main.main()
+├── pyproject.toml             # setuptools + setuptools-scm, packages found in src/, include atari_image_converter*
 ├── src/
-│   ├── converter/             # the package (NOT at repo root as the task template assumed)
+│   ├── atari_image_converter/             # the package (NOT at repo root as the task template assumed)
 │   │   ├── __init__.py        # only __version__
-│   │   ├── __main__.py        # python -m converter
+│   │   ├── __main__.py        # python -m atari_image_converter
 │   │   ├── main.py            # argparse CLI
 │   │   ├── pipeline.py        # convert_image / export_result / run_conversion
 │   │   ├── config.py          # load_config / save_config (JSON)
@@ -87,16 +87,16 @@ py-image-converter/
 - `@dataclass` for data (`ConversionConfig`, `ConversionResult`, `MetricResult`, …).
 - NumPy arrays typed via aliases `RGBImage`, `IndexedImage`, `EdgeMask`.
 - Ruff, line length 100, target py312. Tests are plain pytest functions using `tmp_path`.
-- Package discovery: `[tool.setuptools.packages.find] where=["src"], include=["converter*"]`.
+- Package discovery: `[tool.setuptools.packages.find] where=["src"], include=["atari_image_converter*"]`.
 
-### 2.3 CLI (`converter/main.py`)
+### 2.3 CLI (`atari_image_converter/main.py`)
 
 - `build_parser()` defines all options; `main(argv)` builds a `ConversionConfig`, optionally saves
   it, sets `label_name`, calls `run_conversion()`, and optionally writes an extra XEX (`-x`).
 - Observations relevant to the GUI:
   - `--mode` is parsed but **never used** (`AtariMode` only has `ANTIC_E`).
   - `--antic-mode` is only honoured for the extra `-x/--xex` file
-    ([main.py L175-182](../src/converter/main.py#L175-L182)); the XEX produced through
+    ([main.py L175-182](../src/atari_image_converter/main.py#L175-L182)); the XEX produced through
     `--export xex` (`export_result`) always auto-infers the mode.
   - With `--config`, all other CLI parameters except `--atari-colors` / `--label-name` are
     silently ignored.
@@ -129,7 +129,7 @@ py-image-converter/
 
 ## 3. Existing pipeline analysis
 
-### 3.1 Actual data flow of `convert_image()` ([pipeline.py L25-65](../src/converter/pipeline.py#L25-L65))
+### 3.1 Actual data flow of `convert_image()` ([pipeline.py L25-65](../src/atari_image_converter/pipeline.py#L25-L65))
 
 ```mermaid
 flowchart TD
@@ -182,11 +182,11 @@ Key facts:
 
 | ID | Defect | Location | Impact |
 |---|---|---|---|
-| **B1** | With `dither=none`, `quantize()` gets `list(range(N))`, i.e. Atari colours 0..3 (black, 64, 128, 192 grey), **not** the selected palette | [pipeline.py L45-51](../src/converter/pipeline.py#L45-L51) | Wrong pixel assignment for `--dither none` (probe: result ≠ correct-palette quantization) |
-| **B2** | Metrics computed against `range(N)` instead of `palette_indices` | [pipeline.py L55-57](../src/converter/pipeline.py#L55-L57) | Metrics are wrong (probe: MSE 11760 vs 1444 with the real palette). `baselines.json` encodes the wrong values |
-| **B3** | Preview images (x2, x4, compare, heatmap) use `range(N)` | [pipeline.py L114-124](../src/converter/pipeline.py#L114-L124) | `--preview` files show grey 0..3 instead of real colours |
+| **B1** | With `dither=none`, `quantize()` gets `list(range(N))`, i.e. Atari colours 0..3 (black, 64, 128, 192 grey), **not** the selected palette | [pipeline.py L45-51](../src/atari_image_converter/pipeline.py#L45-L51) | Wrong pixel assignment for `--dither none` (probe: result ≠ correct-palette quantization) |
+| **B2** | Metrics computed against `range(N)` instead of `palette_indices` | [pipeline.py L55-57](../src/atari_image_converter/pipeline.py#L55-L57) | Metrics are wrong (probe: MSE 11760 vs 1444 with the real palette). `baselines.json` encodes the wrong values |
+| **B3** | Preview images (x2, x4, compare, heatmap) use `range(N)` | [pipeline.py L114-124](../src/atari_image_converter/pipeline.py#L114-L124) | `--preview` files show grey 0..3 instead of real colours |
 | **B4** | `QuantizerMethod.ADAPTIVE` never receives a variance map (see 3.2), so it always behaves like `nearest` | pipeline.py L33/L50 | The option does nothing different |
-| **B5** | XEX init writes `palette[0..4]` to `$02C4..$02C8` (COLOR0..COLOR4). In ANTIC E, pixel value 0 is COLBK = `$02C8`. Background colour lands in PF0, so colours look shifted by one on hardware. ASM comment says "COLBK, COLPF0-PF3" (different order) | [xex_export.py L191-228](../src/converter/exporters/xex_export.py#L191-L228), [asm_export.py L35-43](../src/converter/exporters/asm_export.py#L35-L43) | Needs verification in an emulator — **approved for investigation, T0.3**; code change only after evidence (T6.1) |
+| **B5** | XEX init writes `palette[0..4]` to `$02C4..$02C8` (COLOR0..COLOR4). In ANTIC E, pixel value 0 is COLBK = `$02C8`. Background colour lands in PF0, so colours look shifted by one on hardware. ASM comment says "COLBK, COLPF0-PF3" (different order) | [xex_export.py L191-228](../src/atari_image_converter/exporters/xex_export.py#L191-L228), [asm_export.py L35-43](../src/atari_image_converter/exporters/asm_export.py#L35-L43) | Needs verification in an emulator — **approved for investigation, T0.3**; code change only after evidence (T6.1) |
 | **B6** | `atari_palette._ATARI_RGB` is **not** the real GTIA palette (index ≠ hue·16+lum in RGB terms; e.g. index 101 = grey 160, while hardware `$65` is a purple-blue). Indices are written to colour registers as-is | atari_palette.py | On-screen preview colours ≠ colours on real hardware / emulator |
 | B7 | `nearest_atari_index` computes an unused `dist` per colour; popularity uses an N×256×3 float tensor | atari_palette.py L333-352 | Performance only |
 
@@ -262,7 +262,7 @@ an explicit D/E likewise accepts shapes other than the usual 96/192 lines becaus
 **`MAX_PNG_COLORS = 16` is a product cap, not a format limit.** PNG supports 256 colours; 16 is
 chosen for interactive speed (at 160×192 the palette stage grows with N: k-means 49 ms at N=2 →
 319 ms at N=16 → 4.4 s at N=256). The constant is defined in the GUI package
-(`converter_gui/limits.py`) in T2.4 and deliberately **not** in the converter core, so the CLI and the
+(`atari_image_converter_gui/limits.py`) in T2.4 and deliberately **not** in the converter core, so the CLI and the
 exporters keep the full PNG capability.
 
 #### 3.4.2 Export compatibility helper and `antic_mode` passthrough (T1.4)
@@ -271,7 +271,7 @@ Three additions, all backward compatible (implemented in `09cde5b`):
 
 | API | Location | Behaviour |
 |---|---|---|
-| `check_export_compatibility(result, fmt, *, antic_mode=None) -> str \| None` | `exporters/compat.py` (new), re-exported from `converter.exporters` | `None` = the export will succeed; a string = a readable reason phrased like the exporter's own validation (the mode errors are its `ValueError` text verbatim). Writes nothing, calls no exporter |
+| `check_export_compatibility(result, fmt, *, antic_mode=None) -> str \| None` | `exporters/compat.py` (new), re-exported from `atari_image_converter.exporters` | `None` = the export will succeed; a string = a readable reason phrased like the exporter's own validation (the mode errors are its `ValueError` text verbatim). Writes nothing, calls no exporter |
 | `normalize_antic_mode(antic_mode, indexed) -> str` | `exporters/xex_export.py` (was private `_normalize_antic_mode`) | the single implementation of the mode rules: explicit `D`/`E`/`F`, the BASIC aliases `7`/`15`/`8`, case-insensitive; `None` infers D (160×96), E (160 wide), F (320 wide); raises `ValueError` for an unknown mode or an uninferable shape |
 | `export_result(result, output_path, config, *, antic_mode=None)` | `pipeline.py` | keyword-only, forwarded to `export_xex` **only**; PNG/BIN/ASM/DTA ignore it; `None` reproduces the previous output byte for byte |
 
@@ -316,7 +316,7 @@ the other formats ignore it, and that an invalid mode propagates.
 limit of the format or of the current exporter: PNG 256 colours, 2bpp playfields 4, 1bpp 2, ANTIC E
 160×190/192, XEX widths matched to the packing unit. It says nothing about product policy: the GUI caps
 colours at `MAX_PNG_COLORS = 16` (interactive speed, §3.4.1) and offers 2–4 elsewhere, and it lives in
-`converter_gui/limits.py`, not in the core. A GUI-side policy may therefore be *stricter* than the
+`atari_image_converter_gui/limits.py`, not in the core. A GUI-side policy may therefore be *stricter* than the
 verdict without the core ever rejecting a value the CLI accepts today.
 
 ### 3.5 Preview & metrics reuse
@@ -354,7 +354,7 @@ flowchart LR
         EX[exporters/*] --> PL
         CLI[main.py] --> PL
     end
-    subgraph gui["converter_gui (PySide6)"]
+    subgraph gui["atari_image_converter_gui (PySide6)"]
         APP[app.py] --> MW[main_window.py]
         MW --> W[widgets/*]
         MW --> DLG[dialogs/*]
@@ -370,7 +370,7 @@ Principles:
 
 - **One processing implementation.** `convert_image()` and `ConversionEngine.convert()` call the
   same stage functions. No algorithm is reimplemented in the GUI.
-- **Dependency direction:** `converter_gui → converter`, never the reverse. The CLI and core
+- **Dependency direction:** `atari_image_converter_gui → converter`, never the reverse. The CLI and core
   never import PySide6. PySide6 is an optional extra.
 - **Engine is Qt-agnostic.** It is used from a worker thread, owns its cache, and is never
   touched by the GUI thread.
@@ -379,18 +379,18 @@ Principles:
 
 The template's top-level `gui/` package does **not** fit:
 
-- The project uses a `src/` layout. Packaging only includes `converter*`.
+- The project uses a `src/` layout. Packaging only includes `atari_image_converter*`.
 - `gui` is a generic top-level name with a high collision risk once installed into site-packages.
 
-**Recommendation:** `src/converter_gui/` (installed as package `converter_gui`), plus
-`include = ["converter*"]`, which already matches `converter_gui*`. Tests go in
+**Recommendation:** `src/atari_image_converter_gui/` (installed as package `atari_image_converter_gui`), plus
+`include = ["atari_image_converter*"]`, which already matches `atari_image_converter_gui*`. Tests go in
 `src/tests/gui/`. A root launcher `convert_gui.py` mirrors `convert.py`.
-**Decided (Q4):** `src/converter_gui/` — approved as proposed.
+**Decided (Q4):** `src/atari_image_converter_gui/` — approved as proposed.
 
 ```text
-src/converter_gui/
+src/atari_image_converter_gui/
 ├── __init__.py
-├── __main__.py                  # python -m converter_gui
+├── __main__.py                  # python -m atari_image_converter_gui
 ├── app.py                       # main(): QApplication, org/app names, MainWindow
 ├── main_window.py
 ├── imaging.py                   # numpy <-> QImage/QPixmap helpers
@@ -420,8 +420,8 @@ Reuse the existing `ConversionConfig` (renaming it to `ConverterConfig` would br
 JSON format and tests for no gain).
 
 ```python
-from converter import ConversionConfig, ConversionEngine
-from converter.types import DitherMethod, PaletteMethod
+from atari_image_converter import ConversionConfig, ConversionEngine
+from atari_image_converter.types import DitherMethod, PaletteMethod
 
 engine = ConversionEngine()                 # holds per-stage cache
 engine.set_source("input.png")              # or engine.set_source_array(rgb_ndarray)
@@ -529,9 +529,9 @@ class ConversionEngine:
   T1.7 audit (Q7), not guessed.
 - `export_result(..., *, antic_mode: str | None = None)`: passed through to `export_xex` only.
   Default `None` gives the current behaviour.
-- `converter/__init__.py` re-exports `ConversionConfig`, `ConversionResult`, `ConversionEngine`,
+- `atari_image_converter/__init__.py` re-exports `ConversionConfig`, `ConversionResult`, `ConversionEngine`,
   `convert_image` (lazy import not needed: NumPy is already a hard dependency).
-- Constant `MAX_ATARI_COLORS = 4` (2bpp playfield limit) exported from `converter.types` and used by
+- Constant `MAX_ATARI_COLORS = 4` (2bpp playfield limit) exported from `atari_image_converter.types` and used by
   `validate_config`, the export compatibility helper and the GUI. Values above 4 are legal for
   PNG-only output (§6.2, T1.7) and are not rejected by the core.
 
@@ -618,7 +618,7 @@ algorithms appear automatically.
 
 ### 6.3 Palette widget (`widgets/palette_widget.py`) – two distinct colour concepts (Q14)
 
-The widget always shows **two clearly separated rows**, because the converter's RGB table and the
+The widget always shows **two clearly separated rows**, because the atari_image_converter's RGB table and the
 Atari hardware colour registers are different things:
 
 | Row | Title | Source | Editable | Affects |
@@ -731,7 +731,7 @@ GIL contention. Downsides: the cache must live in the child process, pickling an
 To keep that door open without paying for it now, the GUI isolates the backend behind one seam:
 
 ```python
-class ConversionBackend(Protocol):                       # converter_gui/workers/base.py
+class ConversionBackend(Protocol):                       # atari_image_converter_gui/workers/base.py
     def load_source(self, gen: int, path: str) -> None: ...
     def convert(self, gen: int, config: ConversionConfig) -> None: ...
     def cancel(self, gen: int) -> None: ...
@@ -849,7 +849,7 @@ Cached NumPy arrays are treated as **immutable**. This is enforced, not just doc
 
 | Rule | Implementation |
 |---|---|
-| Freeze on insert | `_freeze(value)` stores every array as a **read-only view over an immutable `bytes` buffer** — `np.frombuffer(array.tobytes(), dtype=array.dtype).reshape(array.shape)` — recursively for the L1 `(prepared, edge_mask)` tuple. A plain `setflags(write=False)` is *not* enough: NumPy lets a caller flip it back with `setflags(write=True)`. Object dtypes are rejected explicitly (the converter only produces numeric arrays). |
+| Freeze on insert | `_freeze(value)` stores every array as a **read-only view over an immutable `bytes` buffer** — `np.frombuffer(array.tobytes(), dtype=array.dtype).reshape(array.shape)` — recursively for the L1 `(prepared, edge_mask)` tuple. A plain `setflags(write=False)` is *not* enough: NumPy lets a caller flip it back with `setflags(write=True)`. Object dtypes are rejected explicitly (the atari_image_converter only produces numeric arrays). |
 | No defensive copies on read | the engine returns the *frozen* arrays; the assignment, a `setflags(write=True)` attempt and a `.base` escalation all raise `ValueError`, so silent corruption becomes impossible. The single copy into the immutable buffer happens **on insert** (≈0,01–0,03 ms per array at 160×192); reads stay copy-free |
 | Non-array values | `palette_indices` is stored as a tuple and returned as a fresh `list`; `MetricResult` is returned via `dataclasses.replace(...)`, so callers can never mutate cached metadata |
 | Copy at the boundary | `set_source_array()` copies the caller's array before freezing; `ConversionResult` fields reference frozen buffers, so rebinding a field is allowed while buffer mutation is not |
@@ -872,7 +872,7 @@ are immutable `bytes` objects, even a deliberate `setflags(write=True)` cannot u
   keys are already ignored), so files stay CLI-compatible.
 - **Robust loading:** the GUI wraps `from_dict` and catches `ValueError`/`TypeError`/`KeyError`,
   then runs `validate_config`. Invalid files produce a readable error and are never a crash.
-- **Built-in presets:** Python dicts in `converter_gui/presets.py` (no package-data plumbing).
+- **Built-in presets:** Python dicts in `atari_image_converter_gui/presets.py` (no package-data plumbing).
   **Approved (Q11):** the starting values below are adopted as the initial built-in defaults. They
   only cover conversion settings (they never change the target/size), so a preset can be applied to
   any output target. Tuning them later is a data-only change:
@@ -905,7 +905,7 @@ Export dialog (`dialogs/export_dialog.py`):
   mode F needs `width % 8 == 0` — 320 is only what the shape *inference* maps to F — and ≤2 colours).
 - XEX: ANTIC mode (Auto, D, E, F).
 - ASM: label name (default `SCREEN_<STEM>`, same rule as CLI).
-- ASM/XEX: atari colour registers (from the panel, with a "use converter palette" option).
+- ASM/XEX: atari colour registers (from the panel, with a "use atari_image_converter palette" option).
 - "Also write preview images" (`config.preview`).
 - Implementation: `dataclasses.replace(config, export_formats=..., label_name=..., preview=...)`
   followed by `export_result(result, out_path, cfg, antic_mode=...)`. **No export logic is duplicated.**
@@ -1014,7 +1014,7 @@ Legend used below: **[R]** reuse existing, **[F]** refactor existing, **[N]** ne
 - **Commit rule:** this is a **standalone bug-fix commit** — no refactoring, no renaming, no engine
   code in the same commit. Goldens and `baselines.json` are regenerated *intentionally* and the
   commit message lists every changed output.
-- Files: `src/converter/pipeline.py`, `src/tests/fixtures/baselines.json`, golden JSON,
+- Files: `src/atari_image_converter/pipeline.py`, `src/tests/fixtures/baselines.json`, golden JSON,
   `test_metrics_preview.py`.
 - Depends: T0.1 (must be committed and green first)
 - Result: correct `dither=none` output, metrics and previews.
@@ -1050,7 +1050,7 @@ Legend used below: **[R]** reuse existing, **[F]** refactor existing, **[N]** ne
 ### Phase 1 – Conversion engine API
 
 **T1.1 [F] Split `convert_image` into stage functions — ✅ DONE (`aa6fcd8`)**
-- Files: `src/converter/pipeline.py`.
+- Files: `src/atari_image_converter/pipeline.py`.
 - Depends: T0.1; T0.2 (the stages are written *after* the bug fix, so they contain the corrected
   palette handling and the refactor commit shows no behaviour change on its own)
 - Result: `prepare_image`, `choose_palette`, `compute_edges`, `render_indexed`, `build_metrics`;
@@ -1066,7 +1066,7 @@ Legend used below: **[R]** reuse existing, **[F]** refactor existing, **[N]** ne
   (the `F401` in `pipeline.py` was deliberately left for a separate cleanup). Evidence: §20.3.
 
 **T1.2 [F] Extend result/config types (backward compatible) — ✅ DONE (`21ffdc3`)**
-- Files: `src/converter/types.py`, `src/converter/config.py`.
+- Files: `src/atari_image_converter/types.py`, `src/atari_image_converter/config.py`.
 - Do: `ConversionResult.timings: dict[str, float] = field(default_factory=dict)`,
   `converted_rgb` property; `validate_config()`; `MAX_ATARI_COLORS = 4`.
 - Depends: T1.1
@@ -1084,7 +1084,7 @@ Legend used below: **[R]** reuse existing, **[F]** refactor existing, **[N]** ne
   (`test_config.py` +194/−2); ruff unchanged at 9. Evidence: §20.3.
 
 **T1.3 [N] `ConversionEngine`: staged LRU cache, cancellation, frozen caches — ✅ DONE (`564d71b`, follow-up `73d3ec4`)**
-- Files: `src/converter/engine.py` (new).
+- Files: `src/atari_image_converter/engine.py` (new).
 - Depends: T1.1, T1.2
 - Result: API from §5.2, cache table from §8 (L1 = 4, L2 = 8, L3/L4 = `max_results`), bytes-backed
   frozen caches (§8.1), `cancel` checked between the five stage boundaries, the five-key `timings`
@@ -1109,7 +1109,7 @@ Legend used below: **[R]** reuse existing, **[F]** refactor existing, **[N]** ne
   commit (`4571bd4` had aligned the engine contract earlier). Ruff unchanged at 9. Evidence: §20.3.
 
 **T1.6 [N] Source identity, content fingerprint, cache-integrity suite**
-- Files: `src/converter/engine.py`, `src/converter/types.py` (`SourceIdentity`).
+- Files: `src/atari_image_converter/engine.py`, `src/atari_image_converter/types.py` (`SourceIdentity`).
 - Do: `SourceIdentity` (resolved path, size, `mtime_ns`, optional SHA-256),
   `set_source(..., verify_content=True)`, `source_identity`, `source_is_unchanged()`; the dedicated
   integrity tests from §8.1.
@@ -1136,10 +1136,10 @@ Legend used below: **[R]** reuse existing, **[F]** refactor existing, **[N]** ne
   a GUI product cap, not a PNG format limit.
 
 **T1.4 [F] Export helpers — ✅ DONE (`09cde5b`)**
-- Files: `src/converter/pipeline.py` (`export_result(..., *, antic_mode=None)`),
-  `src/converter/exporters/compat.py` (`check_export_compatibility`),
-  `src/converter/exporters/xex_export.py` (`_normalize_antic_mode` → public `normalize_antic_mode`),
-  `src/converter/exporters/__init__.py` (re-exports).
+- Files: `src/atari_image_converter/pipeline.py` (`export_result(..., *, antic_mode=None)`),
+  `src/atari_image_converter/exporters/compat.py` (`check_export_compatibility`),
+  `src/atari_image_converter/exporters/xex_export.py` (`_normalize_antic_mode` → public `normalize_antic_mode`),
+  `src/atari_image_converter/exporters/__init__.py` (re-exports).
 - Depends: T1.1, T1.7 (supplies the verified limits)
 - Acceptance: default call path byte-identical (goldens); helper verdicts match real exporter exceptions.
 - Tests: extended `test_exports.py`.
@@ -1151,32 +1151,32 @@ Legend used below: **[R]** reuse existing, **[F]** refactor existing, **[N]** ne
   findings. Design: §3.4.2; evidence: §20.4.
 
 **T1.5 [F] Public API surface**
-- Files: `src/converter/__init__.py`.
+- Files: `src/atari_image_converter/__init__.py`.
 - Depends: T1.3
-- Acceptance: `from converter import ConversionEngine, ConversionConfig, ConversionResult, convert_image` works;
-  `python -c "import converter.main"` does not import PySide6.
+- Acceptance: `from atari_image_converter import ConversionEngine, ConversionConfig, ConversionResult, convert_image` works;
+  `python -c "import atari_image_converter.main"` does not import PySide6.
 - Tests: `test_public_api.py` (incl. `"PySide6" not in sys.modules`).
 
 ### Phase 2 – Basic GUI
 
 **T2.1 [N] GUI package skeleton and entry points**
-- Files: `src/converter_gui/{__init__,__main__,app}.py`, `convert_gui.py`, `pyproject.toml`
+- Files: `src/atari_image_converter_gui/{__init__,__main__,app}.py`, `convert_gui.py`, `pyproject.toml`
   (`[project.optional-dependencies] gui = ["PySide6>=6.6"]`, `dev` gains `pytest-qt` (Q8),
-  `[project.gui-scripts] atari-convert-gui = "converter_gui.app:main"`).
+  `[project.gui-scripts] atari-convert-gui = "atari_image_converter_gui.app:main"`).
 - Depends: T1.5
-- Acceptance: `python convert_gui.py` and `python -m converter_gui` open an empty window;
+- Acceptance: `python convert_gui.py` and `python -m atari_image_converter_gui` open an empty window;
   `pip install .` without `[gui]` still provides a working CLI; `pytest` without PySide6 skips the
   GUI tests instead of failing (importorskip in `src/tests/gui/conftest.py`).
 - Tests: `test_main_window.py::test_starts`.
 
-**T2.2 [N] Imaging helpers** – `src/converter_gui/imaging.py`; depends T2.1;
+**T2.2 [N] Imaging helpers** – `src/atari_image_converter_gui/imaging.py`; depends T2.1;
 acceptance: pixel-exact conversion and safe ownership; tests `test_imaging.py`.
 
 **T2.3 [N] ImagePreview widget** (single + synchronised pair, zoom 1/2/4/8, Fit, nearest)
 – `widgets/image_preview.py`; depends T2.2; acceptance: crisp pixels at 8×, synchronised pan;
 tests `test_image_preview.py`.
 
-**T2.7 [N] Target presets (Q6)** – `src/converter_gui/targets.py`: `TargetSpec` entries for
+**T2.7 [N] Target presets (Q6)** – `src/atari_image_converter_gui/targets.py`: `TargetSpec` entries for
 ANTIC E 160×192, ANTIC E 160×190, ANTIC D 160×96, ANTIC F 320×192 (2 colours) and Custom, each with
 `(width, height, max_colors, default_antic_mode, pixel_aspect)`. Depends T2.1.
 Acceptance: selecting a target writes the documented values; ANTIC F clamps `colors` to 2; manual
@@ -1255,7 +1255,7 @@ No engine changes beyond T1.3 are required, so it can be added later without ref
 `build` extra (never a runtime dependency). `--windowed`, icon, exclude unused Qt modules to reduce
 size. Acceptance: the exe starts on a clean Windows VM and converts/exports without Python installed.
 
-**T5.3 [N] Application icon** – `src/converter_gui/resources/icon.{png,ico}` + `setWindowIcon`.
+**T5.3 [N] Application icon** – `src/atari_image_converter_gui/resources/icon.{png,ico}` + `setWindowIcon`.
 
 **T5.4 [N] (optional) CI** – add a test job (currently there is none) and a `windows-latest` job that
 attaches the exe to the release in `release-on-pr-close.yml`.
@@ -1266,7 +1266,7 @@ Decoupled from the GUI work: it can start after Phase 0 (goldens) and runs in pa
 1–5. It must never be merged into a GUI commit.
 
 **T6.1 [F] Fix the XEX colour-register order — only if T0.3 proves the defect.** Files:
-`src/converter/exporters/xex_export.py` (+ the ASM comment in `asm_export.py`), goldens regenerated
+`src/atari_image_converter/exporters/xex_export.py` (+ the ASM comment in `asm_export.py`), goldens regenerated
 intentionally, `docs/XEX_COLOR_REGISTERS.md` finalised. Depends T0.1, T0.3.
 Acceptance: emulator screenshot matches the intended palette; golden diff limited to `.xex`/`.s`
 output; the `atari_colors` order is documented in the CLI help of `--atari-colors`.
@@ -1372,7 +1372,7 @@ will be used if no preference is given.
 | Q1 | Fix B1–B4? | **Yes** — separate commit, *after* regression baselines are captured | T0.1 → T0.2 |
 | Q2 | XEX register order (B5) | **Investigate separately**; verify in an Atari emulator before any change | T0.3 (evidence) → T6.1 (fix, only if proven) |
 | Q3 | Palette fidelity (B6) | **Plan real PAL/NTSC palettes**, kept separate from the initial GUI | T6.2 |
-| Q4 | Package location | **`src/converter_gui/`** | T2.1 |
+| Q4 | Package location | **`src/atari_image_converter_gui/`** | T2.1 |
 | Q5 | Worker backend | **QThread + cooperative cancellation** for v1; process pool stays a documented future option | T3.1–T3.5, §7.2/§7.3 |
 | Q6 | Target selector | **ANTIC D/E/F target presets plus Custom** | T2.7 |
 | Q7 | Colour count | **2–4 for Atari-compatible exports; more only for PNG-only output**, subject to engine capability | T1.7 (capability) → T2.4 (UI) |
@@ -1382,7 +1382,7 @@ will be used if no preference is given.
 | Q11 | Built-in presets | **Approved** as proposed (§9) | T4.1 |
 | Q12 | Performance phase | **Allowed as a separate phase**, requires bit-exact regression tests | Phase 7 |
 | Q13 | Atari pixel aspect (2:1) | **On by default** for relevant (160-wide) modes, with an option to disable | T4.3, §6.1 |
-| Q14 | `atari_colors` vs preview | **Clearly distinguish** converter RGB palette from hardware colour-register overrides; overrides stay export-only in v1 | §6.3, T4.2, T6.3 |
+| Q14 | `atari_colors` vs preview | **Clearly distinguish** atari_image_converter RGB palette from hardware colour-register overrides; overrides stay export-only in v1 | §6.3, T4.2, T6.3 |
 
 ### 16.1 Additional requirements accepted with the decisions
 
@@ -1438,13 +1438,13 @@ Legend: **[R]** reuse, **[F]** refactor, **[N]** new. "golden" = `test_cli_golde
 | ☐ | **T1.6** Source identity + integrity [N] | T1.3 | `SourceIdentity`, optional SHA-256, `source_is_unchanged`; every §8.1 rule tested; `set_source_array` never aliases caller memory |
 | ☑ | **T1.7** Colour-count audit [N] — done `60a9b5a` | T1.1 | N ∈ {2,3,4,8,16} verified for all selectors/quantizers/dithers; exporter limits pinned by running the real exporters; §3.4.1 records the findings and `MAX_PNG_COLORS = 16` (GUI cap, not a PNG limit) |
 | ☑ | **T1.4** Export helpers [F] — done `09cde5b` | T1.1, T1.7 | `export_result(..., *, antic_mode=None)` byte-identical by default; `check_export_compatibility(result, fmt, *, antic_mode=None)` verdicts match the real exporter errors (incl. the known XEX `IndexError` on bad widths); public `normalize_antic_mode`; goldens green |
-| ☐ | **T1.5** Public API [F] | T1.3 | `from converter import …` works; importing `converter.main` leaves `PySide6` out of `sys.modules` |
+| ☐ | **T1.5** Public API [F] | T1.3 | `from atari_image_converter import …` works; importing `atari_image_converter.main` leaves `PySide6` out of `sys.modules` |
 
 ### Phase 2 — basic GUI
 
 | ☐ | Task | Depends on | Acceptance (short) |
 |---|---|---|---|
-| ☐ | **T2.1** Skeleton + entry points [N] | T1.5 | Empty window from `convert_gui.py`, `python -m converter_gui` and the `atari-convert-gui` script; `pip install .` still gives a working CLI; `pytest-qt` in `dev`; GUI tests skipped without PySide6 |
+| ☐ | **T2.1** Skeleton + entry points [N] | T1.5 | Empty window from `convert_gui.py`, `python -m atari_image_converter_gui` and the `atari-convert-gui` script; `pip install .` still gives a working CLI; `pytest-qt` in `dev`; GUI tests skipped without PySide6 |
 | ☐ | **T2.2** Imaging helpers [N] | T2.1 | Pixel-exact `ndarray → QImage`; non-contiguous input handled; QImage owns its data (never writes engine arrays) |
 | ☐ | **T2.3** ImagePreview [N] | T2.2 | Crisp pixels at 8×, integer Fit, synchronised zoom/pan between the two views |
 | ☐ | **T2.7** Target presets [N] | T2.1 | ANTIC E / E190 / D / F + Custom set size/colours/mode; F clamps colours to 2; manual edits → Custom |
@@ -1491,7 +1491,7 @@ Legend: **[R]** reuse, **[F]** refactor, **[N]** new. "golden" = `test_cli_golde
 1. Tests written/extended; full suite green (`python -m pytest -q`).
 2. `ruff check src` clean (line length 100, target py312).
 3. CLI output byte-identical unless the task explicitly changes it (golden test proves it).
-4. `converter` and `converter.main` still import no PySide6.
+4. `atari_image_converter` and `atari_image_converter.main` still import no PySide6.
 5. This plan updated (§13/§16) if any decision or design detail changed.
 6. One commit per task, prefixed `feat:` / `fix:` / `refactor:` / `test:` / `docs:` / `chore:`.
 7. Each phase ends with a short summary **and a stop for user confirmation** before the next phase.
@@ -1514,7 +1514,7 @@ Commits are ordered, and each one must leave the suite green. Prefixes follow th
 | 7 | `feat: add ConversionEngine with staged cache and cancellation` | T1.3 | bug fixes |
 | 8 | `feat: fingerprint the source and freeze cached arrays` | T1.6 (integrity tests) | anything from commit 2 |
 | 9 | `feat: add export compatibility helper and antic_mode passthrough` | T1.4 | GUI |
-| 10 | `feat: export the engine and config from converter` | T1.5 | GUI |
+| 10 | `feat: export the engine and config from atari_image_converter` | T1.5 | GUI |
 | 11+ | `feat: …` per GUI task | T2.x, T3.x, T4.x | core behaviour changes |
 | last | `chore: add PyInstaller packaging` / `docs: add GUI guide` | Phase 5 | — |
 
@@ -1674,7 +1674,7 @@ declared-vs-actually-used distinction live in §3.4.1; the verified limits are w
 **T1.4 result.** Five files, +388/−6. No CLI, engine, config or type change; no golden fixture touched.
 
 - **`check_export_compatibility(result, fmt, *, antic_mode=None)`** (`exporters/compat.py`, re-exported
-  from `converter.exporters`): `None` when the format can be written, otherwise a readable reason. It
+  from `atari_image_converter.exporters`): `None` when the format can be written, otherwise a readable reason. It
   reads the **real result** — `indexed.shape`, `indexed.max()`, `len(palette_rgb)` — not
   `config.colors`, because `colors=N` only guarantees N palette indices and `adaptive` at N=8 may never
   leave 0–3. Limits: PNG ≤256 entries; BIN/ASM/DTA `ANTIC_E_WIDTH` × 190/192 and indices ≤3; XEX
