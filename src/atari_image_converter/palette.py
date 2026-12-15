@@ -9,14 +9,20 @@ import numpy as np
 from numpy.typing import NDArray
 
 from atari_image_converter import atari_palette
-from atari_image_converter.types import PaletteMethod, RGBImage
+from atari_image_converter.types import PaletteMethod, PaletteTable, RGBImage
 
 
 class PaletteSelector(ABC):
     """Base class for palette selection strategies."""
 
     @abstractmethod
-    def select(self, image: RGBImage, count: int, background_index: int) -> list[int]:
+    def select(
+        self,
+        image: RGBImage,
+        count: int,
+        background_index: int,
+        table: PaletteTable = PaletteTable.LEGACY,
+    ) -> list[int]:
         """Return list of Atari palette indices."""
 
 
@@ -29,6 +35,7 @@ def _fill_palette(
     selected: list[int],
     count: int,
     background_index: int,
+    table: PaletteTable = PaletteTable.LEGACY,
 ) -> list[int]:
     """Ensure exactly `count` unique indices with background first."""
     result = [background_index]
@@ -37,7 +44,7 @@ def _fill_palette(
             result.append(idx)
         if len(result) >= count:
             break
-    for color in atari_palette.PALETTE:
+    for color in atari_palette.table_colors(table):
         if len(result) >= count:
             break
         if color.index not in result:
@@ -48,24 +55,36 @@ def _fill_palette(
 class PopularitySelector(PaletteSelector):
     """Select most frequent colors mapped to Atari palette."""
 
-    def select(self, image: RGBImage, count: int, background_index: int) -> list[int]:
+    def select(
+        self,
+        image: RGBImage,
+        count: int,
+        background_index: int,
+        table: PaletteTable = PaletteTable.LEGACY,
+    ) -> list[int]:
         flat = image.reshape(-1, 3)
-        atari_idx = atari_palette.nearest_atari_indices_batch(flat)
+        atari_idx = atari_palette.nearest_atari_indices_batch(flat, table)
         counts = Counter(atari_idx.tolist())
         sorted_colors = [idx for idx, _ in counts.most_common()]
         if background_index in sorted_colors:
             sorted_colors.remove(background_index)
         sorted_colors.insert(0, background_index)
-        return _fill_palette(sorted_colors, count, background_index)
+        return _fill_palette(sorted_colors, count, background_index, table)
 
 
 class KMeansSelector(PaletteSelector):
     """K-Means clustering mapped to nearest Atari colors."""
 
-    def select(self, image: RGBImage, count: int, background_index: int) -> list[int]:
+    def select(
+        self,
+        image: RGBImage,
+        count: int,
+        background_index: int,
+        table: PaletteTable = PaletteTable.LEGACY,
+    ) -> list[int]:
         flat = image.reshape(-1, 3).astype(np.float64)
         if flat.shape[0] < count:
-            return _fill_palette([background_index], count, background_index)
+            return _fill_palette([background_index], count, background_index, table)
 
         rng = np.random.default_rng(42)
         indices = rng.choice(flat.shape[0], size=count, replace=False)
@@ -89,14 +108,20 @@ class KMeansSelector(PaletteSelector):
         atari_indices = []
         for center in centers:
             rgb = tuple(int(c) for c in np.clip(np.round(center), 0, 255))
-            atari_indices.append(atari_palette.nearest_atari_index(rgb))
-        return _fill_palette(atari_indices, count, background_index)
+            atari_indices.append(atari_palette.nearest_atari_index(rgb, table))
+        return _fill_palette(atari_indices, count, background_index, table)
 
 
 class MedianCutSelector(PaletteSelector):
     """Median cut color quantization mapped to Atari palette."""
 
-    def select(self, image: RGBImage, count: int, background_index: int) -> list[int]:
+    def select(
+        self,
+        image: RGBImage,
+        count: int,
+        background_index: int,
+        table: PaletteTable = PaletteTable.LEGACY,
+    ) -> list[int]:
         pixels = image.reshape(-1, 3).tolist()
         boxes = [pixels]
 
@@ -119,8 +144,8 @@ class MedianCutSelector(PaletteSelector):
             arr = np.array(box, dtype=np.float64)
             mean = arr.mean(axis=0)
             rgb = tuple(int(c) for c in np.clip(np.round(mean), 0, 255))
-            centers.append(atari_palette.nearest_atari_index(rgb))
-        return _fill_palette(centers, count, background_index)
+            centers.append(atari_palette.nearest_atari_index(rgb, table))
+        return _fill_palette(centers, count, background_index, table)
 
 
 class OctreeSelector(PaletteSelector):
@@ -150,7 +175,13 @@ class OctreeSelector(PaletteSelector):
         for child in node.children.values():
             self._collect_leaves(child, leaves)
 
-    def select(self, image: RGBImage, count: int, background_index: int) -> list[int]:
+    def select(
+        self,
+        image: RGBImage,
+        count: int,
+        background_index: int,
+        table: PaletteTable = PaletteTable.LEGACY,
+    ) -> list[int]:
         root = self._Node()
         pixels = [tuple(map(int, p)) for p in image.reshape(-1, 3)]
         for pixel in pixels:
@@ -165,26 +196,33 @@ class OctreeSelector(PaletteSelector):
             arr = np.array(leaf.pixels, dtype=np.float64)
             mean = arr.mean(axis=0)
             rgb = tuple(int(c) for c in np.clip(np.round(mean), 0, 255))
-            centers.append(atari_palette.nearest_atari_index(rgb))
-        return _fill_palette(centers, count, background_index)
+            centers.append(atari_palette.nearest_atari_index(rgb, table))
+        return _fill_palette(centers, count, background_index, table)
 
 
 class PerceptualSelector(PaletteSelector):
     """Perceptual optimization with luminance-weighted Atari mapping."""
 
-    def select(self, image: RGBImage, count: int, background_index: int) -> list[int]:
+    def select(
+        self,
+        image: RGBImage,
+        count: int,
+        background_index: int,
+        table: PaletteTable = PaletteTable.LEGACY,
+    ) -> list[int]:
         flat = image.reshape(-1, 3).astype(np.float64)
         lum = 0.2126 * flat[:, 0] + 0.7152 * flat[:, 1] + 0.0722 * flat[:, 2]
 
-        palette_arr = atari_palette.PALETTE_ARRAY.astype(np.float64)
+        palette_arr = atari_palette.table_array(table).astype(np.float64)
         pal_lum = (
             0.2126 * palette_arr[:, 0]
             + 0.7152 * palette_arr[:, 1]
             + 0.0722 * palette_arr[:, 2]
         )
 
-        scores = np.zeros(len(atari_palette.PALETTE), dtype=np.float64)
-        for i, color in enumerate(atari_palette.PALETTE):
+        colors = atari_palette.table_colors(table)
+        scores = np.zeros(len(colors), dtype=np.float64)
+        for i, color in enumerate(colors):
             rgb = palette_arr[i]
             diff = flat - rgb
             rgb_dist = np.sum(diff * diff, axis=1)
@@ -193,8 +231,9 @@ class PerceptualSelector(PaletteSelector):
             scores[i] = np.sum(1.0 / (1.0 + weighted))
 
         ranked = np.argsort(-scores)
-        selected = [int(i) for i in ranked[: count * 2]]
-        return _fill_palette(selected, count, background_index)
+        offset = atari_palette.table_offset(table)
+        selected = [int(i) + offset for i in ranked[: count * 2]]
+        return _fill_palette(selected, count, background_index, table)
 
 
 _SELECTOR_REGISTRY: dict[PaletteMethod, PaletteSelector] = {
@@ -211,10 +250,16 @@ def select_palette(
     count: int,
     method: PaletteMethod,
     background_index: int = 0,
+    table: PaletteTable = PaletteTable.LEGACY,
 ) -> list[int]:
-    """Select Atari palette indices for the image."""
+    """Select palette indices of ``table`` for the image.
+
+    ``background_index`` is a position in the table (for ``PAL`` the hardware colour byte), and the
+    returned indices carry the table's offset (``atari_palette.table_offset``).
+    """
     selector = _SELECTOR_REGISTRY.get(method, PopularitySelector())
-    return selector.select(image, count, background_index)
+    background = atari_palette.table_offset(table) + background_index
+    return selector.select(image, count, background, table)
 
 
 def palette_rgb(indices: list[int]) -> NDArray[np.uint8]:

@@ -30,6 +30,18 @@ class AspectMode(str, Enum):
     CROP = "crop"
 
 
+class PaletteTable(str, Enum):
+    """Which RGB values the Atari colours are quantised against.
+
+    ``LEGACY`` is the converter's historical approximation (indices ``0-255``). ``PAL`` is the measured
+    PAL palette of all 256 GTIA colours (``atari_match.PAL_RGB``); its colours use indices
+    ``256-511``, where ``index - 256`` is the hardware colour byte itself.
+    """
+
+    LEGACY = "legacy"
+    PAL = "pal"
+
+
 class DitherMethod(str, Enum):
     NONE = "none"
     FLOYD = "floyd"
@@ -175,6 +187,8 @@ class ConversionConfig:
     dither: DitherMethod = DitherMethod.FLOYD
     quantizer: QuantizerMethod = QuantizerMethod.NEAREST
     resize: ResizeMethod = ResizeMethod.LANCZOS
+    palette_table: PaletteTable = PaletteTable.LEGACY
+    """Colour table the image is quantised against; ``PAL`` uses the measured hardware colours."""
     aspect: AspectMode = AspectMode.DISABLED
     """PAL pixel aspect correction. ``DISABLED`` keeps the historical stretch-to-fit result."""
     pixel_aspect: float | None = None
@@ -212,6 +226,8 @@ class ConversionConfig:
             result["label_name"] = self.label_name
         # Only written when they differ from the historical behaviour, so a saved configuration of an
         # untouched converter keeps its exact shape (and `--save-config` output stays byte-identical).
+        if self.palette_table is not PaletteTable.LEGACY:
+            result["palette_table"] = self.palette_table.value
         if self.aspect is not AspectMode.DISABLED:
             result["aspect"] = self.aspect.value
         if self.pixel_aspect is not None:
@@ -232,6 +248,7 @@ class ConversionConfig:
             dither=DitherMethod(data.get("dither", "floyd")),
             quantizer=QuantizerMethod(data.get("quantizer", "nearest")),
             resize=ResizeMethod(data.get("resize", "lanczos")),
+            palette_table=PaletteTable(data.get("palette_table", "legacy")),
             aspect=AspectMode(data.get("aspect", "disabled")),
             pixel_aspect=(
                 float(data["pixel_aspect"]) if data.get("pixel_aspect") is not None else None

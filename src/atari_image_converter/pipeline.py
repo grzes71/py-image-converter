@@ -46,7 +46,9 @@ def prepare_image(image: RGBImage, config: ConversionConfig) -> RGBImage:
 
 def choose_palette(image: RGBImage, config: ConversionConfig) -> list[int]:
     """Select the Atari palette indices for a prepared image."""
-    return select_palette(image, config.colors, config.palette, config.background_index)
+    return select_palette(
+        image, config.colors, config.palette, config.background_index, config.palette_table
+    )
 
 
 def compute_edges(image: RGBImage) -> EdgeMask:

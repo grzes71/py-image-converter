@@ -13,6 +13,7 @@ from atari_image_converter.hardware_colors import resolve_antic_mode, resolved_r
 from atari_image_converter.pipeline import run_conversion
 from atari_image_converter.types import (
     AspectMode,
+    PaletteTable,
     ConversionConfig,
     DitherMethod,
     ExportFormat,
@@ -47,6 +48,15 @@ def build_parser() -> argparse.ArgumentParser:
         choices=[p.value for p in PaletteMethod],
         default="popularity",
         help="Palette selection algorithm",
+    )
+    parser.add_argument(
+        "--palette-table",
+        choices=[t.value for t in PaletteTable],
+        default=PaletteTable.LEGACY.value,
+        help=(
+            "Colours to convert against: legacy (the historical approximation, default) or pal "
+            "(the measured PAL hardware palette, so the result matches what the Atari shows)"
+        ),
     )
     parser.add_argument("--colors", type=int, default=4, help="Number of colors (default: 4)")
     parser.add_argument(
@@ -227,6 +237,7 @@ _CONFIG_FLAGS: dict[str, type] = {
     "preview": bool,
     "metrics": bool,
     "aspect": AspectMode,
+    "palette_table": PaletteTable,
     "pixel_aspect": float,
 }
 """CLI options that are also ``ConversionConfig`` fields, with the type the field holds."""
@@ -297,6 +308,7 @@ def main(argv: list[str] | None = None) -> int:
             metrics=args.metrics,
             export_formats=export_formats,
             atari_colors=atari_colors,
+            palette_table=PaletteTable(args.palette_table),
             aspect=AspectMode(args.aspect),
             pixel_aspect=args.pixel_aspect,
         )

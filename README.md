@@ -100,6 +100,7 @@ Supported export formats:
 | `--height` | Integer | `192` | Output height. |
 | `--mode` | `ANTIC_E` | `ANTIC_E` | Atari hardware display mode. |
 | `--palette` | `popularity`, `kmeans`, `median_cut`, `octree`, `perceptual` | `popularity` | Algorithm used to select the 4-color Atari palette. |
+| `--palette-table` | `legacy`, `pal` | `legacy` | Colours the image is converted against. `pal` uses the measured PAL hardware palette, so the PNG, previews and metrics match what the Atari displays; `--background-index` is then the hardware colour byte. |
 | `--colors` | Integer | `4` | Number of output colors. |
 | `--dither` | `none`, `floyd`, `jarvis`, `stucki`, `sierra`, `sierra_lite`, `burkes`, `atkinson`, `bayer2`, `bayer4`, `bayer8`, `adaptive` | `floyd` | Dithering algorithm. |
 | `--quantizer` | `nearest`, `perceptual`, `weighted`, `adaptive` | `nearest` | Color matching and quantization method. |
@@ -278,6 +279,30 @@ luminances. The ASM export writes the same bytes, but only when they are configu
 screen data alone is the default output of that format.
 
 ---
+
+## Converting against the real PAL palette
+
+By default the converter quantises against its historical colour table, a hand-made approximation
+with pure RGB colours such as `(255, 0, 0)` that the GTIA cannot produce. The colour registers of an
+XEX are then mapped to the nearest real colours afterwards, so the PNG output, the previews and the
+metrics describe a slightly different picture from the one the Atari shows.
+
+`--palette-table pal` (or `"palette_table": "pal"` in a JSON config) converts against the measured PAL
+palette of all 256 GTIA colours instead. Palette indices are then `256 + colour byte`, and the XEX/ASM
+registers are exactly the selected colours. The default stays `legacy`, so existing conversions do not
+change.
+
+Error of the displayed (hardware) frame against the source after a 1.5 px blur, 4 colours, `floyd`.
+Lower is better:
+
+| Image | popularity | median_cut | kmeans | octree | perceptual |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| test fixture | −64% | −55% | −55% | +16% | −4% |
+| smooth colour gradients | −10% | −23% | −30% | +5% | −35% |
+| full-range synthetic | +13% | −10% | −8% | +70% | −28% |
+
+`median_cut`, `kmeans` and `perceptual` gain the most. `octree` does worse, because its leaf colours
+crowd onto neighbouring hardware colours.
 
 ## Configuration via JSON
 
