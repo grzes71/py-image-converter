@@ -186,6 +186,13 @@ conversion is pending - asking for a folder, a file name and a format:
 | DTA | `.dta` | Raw data output |
 | XEX | `.xex` | Executable Atari program |
 
+**Screen memory layout of BIN, ASM and DTA.** These formats hold the 7,680 screen bytes (40 per line)
+back to back, with no padding. ANTIC cannot read a screen line across a 4 KB boundary, and 4096 / 40 =
+102.4, so line 102 is split by any 4 KB boundary inside the data. Your own display list therefore needs
+a second LMS: either load the data so that line 102 starts right at a 4 KB boundary (load address =
+boundary − 4,080), or copy lines 102–191 to the next 4 KB page and point the second LMS there. The XEX
+export does the latter itself (it pads the first block to 4,096 bytes).
+
 The save dialog only offers the formats the current result can satisfy, using the engine's own
 compatibility checks, so an incompatible format is never written: BIN/ASM/DTA need a 160×190 or 160×192
 screen with at most four colours, XEX additionally needs a width divisible by its pixels per byte, and PNG
