@@ -41,7 +41,7 @@ then skip themselves). See [GUI Application](#gui-application).
 
 ## Usage
 
-You can run the tool using the CLI wrapper [convert.py](file:///c:/Users/grzes/Documents/Projects/py-image-converter/convert.py).
+You can run the tool using the CLI wrapper [convert.py](convert.py).
 
 You can also run it as a Python module:
 
@@ -426,3 +426,13 @@ This project uses `pytest` for unit and integration testing. Run the entire suit
 ```bash
 pytest
 ```
+Continuous integration runs the same suite on Ubuntu and Windows for every pull request
+(`.github/workflows/ci.yml`). The CLI golden tests compare PNG outputs by their decoded pixels, and
+every text export (`.s`, `.dta`, saved JSON) is written with LF line endings, so the frozen hashes are
+the same on every platform.
+
+---
+
+## License
+
+MIT, see [LICENSE](LICENSE).

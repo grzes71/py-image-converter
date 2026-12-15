@@ -54,6 +54,17 @@ def _resize_axis(
     return output
 
 
+def _to_uint8(img: NDArray[np.float64]) -> RGBImage:
+    """Round resampled values to bytes the same way on every platform.
+
+    Downscaling by an exact factor puts many results on a .5 tie, and the last bits of a
+    ``tensordot`` sum depend on the BLAS build (Windows and Linux wheels differ), so a plain
+    ``np.round`` could send the same pixel up on one machine and down on another. Snapping to six
+    decimals first removes that noise; true ties then round half to even everywhere.
+    """
+    return np.clip(np.round(np.round(img, 6)), 0, 255).astype(np.uint8)
+
+
 def _resize_1d_nearest(src: NDArray[np.float64], target: int, axis: int) -> NDArray[np.float64]:
     src_size = src.shape[axis]
     if src_size == target:
@@ -73,7 +84,7 @@ def _resize_separable(
     img = image.astype(np.float64)
     img = _resize_axis(img, height, 0, kernel_fn, kernel_radius)
     img = _resize_axis(img, width, 1, kernel_fn, kernel_radius)
-    return np.clip(np.round(img), 0, 255).astype(np.uint8)
+    return _to_uint8(img)
 
 
 def resize_nearest(image: RGBImage, width: int, height: int) -> RGBImage:
@@ -81,7 +92,7 @@ def resize_nearest(image: RGBImage, width: int, height: int) -> RGBImage:
     img = image.astype(np.float64)
     img = _resize_1d_nearest(img, height, 0)
     img = _resize_1d_nearest(img, width, 1)
-    return np.clip(np.round(img), 0, 255).astype(np.uint8)
+    return _to_uint8(img)
 
 
 def resize_bilinear(image: RGBImage, width: int, height: int) -> RGBImage:
