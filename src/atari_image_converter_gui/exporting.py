@@ -175,3 +175,21 @@ def export_displayed(payload: ExportPayload, fmt: ExportFormat, path: str | Path
     target = path_with_suffix(path, fmt)
     config = dataclasses.replace(payload.export_config, export_formats=[fmt])
     return export_result(payload.displayed.result, target, config)
+
+
+def export_all(
+    payload: ExportPayload, directory: str | Path, stem: str
+) -> tuple[list[Path], dict[ExportFormat, str]]:
+    """Write every format the displayed result supports into ``directory`` as ``<stem>.<suffix>``.
+
+    Returns the written paths and, for each skipped format, the reason it does not fit. Exporter
+    errors (an unwritable folder, for example) are let through, like :func:`export_displayed`.
+    """
+    verdicts = availability(payload.displayed.result)
+    written: list[Path] = []
+    for fmt in EXPORT_FORMATS:
+        if verdicts[fmt] is None:
+            target = Path(directory) / f"{stem or 'screen'}{EXPORT_SUFFIX[fmt]}"
+            written.extend(export_displayed(payload, fmt, target))
+    skipped = {fmt: reason for fmt, reason in verdicts.items() if reason is not None}
+    return written, skipped

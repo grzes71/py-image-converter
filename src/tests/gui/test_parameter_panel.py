@@ -23,6 +23,7 @@ from atari_image_converter.types import (  # noqa: E402
     DitherMethod,
     ExportFormat,
     PaletteMethod,
+    PaletteTable,
     QuantizerMethod,
     ResizeMethod,
 )
@@ -99,6 +100,7 @@ def test_round_trip_of_the_whole_configuration(qtbot) -> None:
         quantizer=QuantizerMethod.WEIGHTED,
         resize=ResizeMethod.BICUBIC,
         aspect=AspectMode.CROP,
+        palette_table=PaletteTable.PAL,
         sharpen=True,
         sharpen_strength=2.5,
         background_index=42,
@@ -508,3 +510,14 @@ def test_the_panel_keeps_the_fields_it_does_not_edit(qtbot) -> None:
     assert cfg.preview is True
     assert cfg.export_formats == [ExportFormat.XEX]
     assert cfg.label_name == "SCREEN_X"
+
+
+def test_palette_table_combo_emits_the_table(qtbot) -> None:
+    panel = _panel(qtbot)
+    received = _collect(panel)
+    assert panel.config().palette_table is PaletteTable.LEGACY
+
+    _select(panel.palette_table_combo, PaletteTable.PAL.value)
+
+    assert len(received) == 1
+    assert received[0].palette_table is PaletteTable.PAL

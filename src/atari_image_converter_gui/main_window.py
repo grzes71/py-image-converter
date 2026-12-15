@@ -52,6 +52,7 @@ from atari_image_converter_gui.exporting import (
     availability,
     chosen_format,
     dialog_filters,
+    export_all,
     export_displayed,
     path_with_suffix,
     suggested_path,
@@ -209,6 +210,14 @@ class MainWindow(QMainWindow):
         self.export_action.setEnabled(False)
         self.export_action.triggered.connect(self.export_dialog)
 
+        self.export_all_action = QAction("Export &All Formats…", self)
+        self.export_all_action.setShortcut(QKeySequence("Ctrl+Shift+E"))
+        self.export_all_action.setStatusTip(
+            "Write every format the displayed result supports into one folder"
+        )
+        self.export_all_action.setEnabled(False)
+        self.export_all_action.triggered.connect(self.export_all_dialog)
+
         self.auto_update_action = QAction("&Auto-update", self)
         self.auto_update_action.setCheckable(True)
         self.auto_update_action.setChecked(self._controller.auto_update)
@@ -237,6 +246,7 @@ class MainWindow(QMainWindow):
         file_menu = self.menuBar().addMenu("&File")
         file_menu.addAction(self.open_action)
         file_menu.addAction(self.export_action)
+        file_menu.addAction(self.export_all_action)
         file_menu.addSeparator()
         file_menu.addAction(self.exit_action)
 
@@ -439,6 +449,45 @@ class MainWindow(QMainWindow):
         return self._write_export(
             ExportPayload(displayed=displayed, export_config=self._controller.requested_config)
         )
+
+    def export_all_dialog(self) -> bool:
+        """Ask for a folder and write every compatible format there, named after the source."""
+        if self._closing:
+            return False
+        if not self._controller.request_export() or self._controller.displayed is None:
+            self.statusBar().showMessage(self._export_blocked_reason())
+            return False
+        payload = ExportPayload(
+            displayed=self._controller.displayed, export_config=self._controller.requested_config
+        )
+        directory = self._export_directory
+        if directory is None and self._source_path is not None:
+            directory = self._source_path.parent
+        chosen = QFileDialog.getExistingDirectory(
+            self, "Export all formats to", str(directory or Path.cwd())
+        )
+        if not chosen:
+            self.statusBar().showMessage("Export cancelled")
+            return False
+        stem = self._source_path.stem if self._source_path is not None else "screen"
+        try:
+            written, skipped = export_all(payload, chosen, stem)
+        except (ValueError, OSError) as exc:
+            self._report_error("Export failed", f"Could not write to {chosen}.", details=str(exc))
+            self.statusBar().showMessage(f"Export failed - {exc}")
+            return False
+        if not written:
+            self._report_error(
+                "Cannot export",
+                "This result cannot be written in any supported format.",
+                details="\n".join(f"{EXPORT_DESCRIPTION[f]}: {r}" for f, r in skipped.items()),
+            )
+            return False
+        self._export_directory = Path(chosen)
+        names = ", ".join(item.name for item in written)
+        note = f" (skipped {', '.join(f.value.upper() for f in skipped)})" if skipped else ""
+        self.statusBar().showMessage(f"Exported {names} to {chosen}{note}")
+        return True
 
     def _export_blocked_reason(self) -> str:
         """A one-line explanation for a refused export, taken from the controller's state."""
@@ -689,12 +738,14 @@ class MainWindow(QMainWindow):
             has_source and not controller.is_updating and not self._closing
         )
         has_result = controller.displayed is not None
-        self.export_action.setEnabled(
+        can_export = (
             has_result
             and not controller.is_updating
             and not controller.is_stale
             and not self._closing
         )
+        self.export_action.setEnabled(can_export)
+        self.export_all_action.setEnabled(can_export)
         self.export_action.setToolTip(
             "Export is only possible while the displayed result matches the settings"
             if has_result and controller.is_stale
