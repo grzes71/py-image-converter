@@ -251,7 +251,8 @@ def background_rgb(config: ConversionConfig) -> tuple[int, int, int]:
     The palette selector always keeps the background index in the palette, so the quantiser maps
     this exact colour back to that index and the margins really are the configured background.
     """
-    return atari_palette.get_color(config.background_index % len(atari_palette.PALETTE)).rgb
+    offset = atari_palette.table_offset(config.palette_table)
+    return atari_palette.get_color(offset + config.background_index % 256).rgb
 
 
 def apply_geometry(image: RGBImage, config: ConversionConfig) -> RGBImage:

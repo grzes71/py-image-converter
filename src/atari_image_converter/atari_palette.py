@@ -7,7 +7,8 @@ import math
 
 import numpy as np
 
-from atari_image_converter.types import AtariColor
+from atari_image_converter.atari_match import PAL_RGB
+from atari_image_converter.types import AtariColor, PaletteTable
 
 # Standard Atari 8-bit GTIA/ANTIC palette RGB approximations.
 # 16 hues × 16 luminance levels (index = hue * 16 + luminance).
@@ -297,26 +298,31 @@ def _color_distance(a: tuple[int, int, int], b: tuple[int, int, int]) -> float:
     return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b, strict=True)))
 
 
-def _build_palette() -> list[AtariColor]:
+def _build_palette(
+    rgbs: list[tuple[int, int, int]] | tuple[tuple[int, int, int], ...] = _ATARI_RGB,
+    offset: int = 0,
+    with_distances: bool = True,
+) -> list[AtariColor]:
     colors: list[AtariColor] = []
-    for index, rgb in enumerate(_ATARI_RGB[:256]):
-        hue_idx = index // 16
-        lum_idx = index % 16
+    for position, rgb in enumerate(list(rgbs)[:256]):
+        hue_idx = position // 16
+        lum_idx = position % 16
         name = f"{_HUE_NAMES[hue_idx % len(_HUE_NAMES)]}-{lum_idx}"
         colors.append(
             AtariColor(
-                index=index,
-                rgb=rgb,
+                index=offset + position,
+                rgb=tuple(int(c) for c in rgb),
                 hsv=_rgb_to_hsv(rgb),
                 luminance=_luminance(rgb),
                 name=name,
             )
         )
 
-    for color in colors:
-        color.distances = {
-            other.index: _color_distance(color.rgb, other.rgb) for other in colors
-        }
+    if with_distances:
+        for color in colors:
+            color.distances = {
+                other.index: _color_distance(color.rgb, other.rgb) for other in colors
+            }
     return colors
 
 
@@ -325,16 +331,42 @@ PALETTE_RGB: list[tuple[int, int, int]] = [c.rgb for c in PALETTE]
 PALETTE_ARRAY = np.array(PALETTE_RGB, dtype=np.uint8)
 
 
+PAL_OFFSET = 256
+"""Indices of the measured PAL table start here: index ``256 + n`` is hardware colour byte ``n``."""
+
+PAL_PALETTE: list[AtariColor] = _build_palette(PAL_RGB, offset=PAL_OFFSET, with_distances=False)
+PAL_PALETTE_ARRAY = np.array([c.rgb for c in PAL_PALETTE], dtype=np.uint8)
+
+
+def table_colors(table: PaletteTable = PaletteTable.LEGACY) -> list[AtariColor]:
+    """Every colour of ``table``, in index order."""
+    return PAL_PALETTE if table is PaletteTable.PAL else PALETTE
+
+
+def table_array(table: PaletteTable = PaletteTable.LEGACY) -> np.ndarray:
+    """``(256, 3)`` RGB array of ``table``."""
+    return PAL_PALETTE_ARRAY if table is PaletteTable.PAL else PALETTE_ARRAY
+
+
+def table_offset(table: PaletteTable = PaletteTable.LEGACY) -> int:
+    """First index of ``table`` (0 for the legacy table, 256 for PAL)."""
+    return PAL_OFFSET if table is PaletteTable.PAL else 0
+
+
 def get_color(index: int) -> AtariColor:
-    """Return Atari color by hardware index."""
+    """Return the colour of a palette index of either table (0-255 legacy, 256-511 PAL)."""
+    if index >= PAL_OFFSET:
+        return PAL_PALETTE[index - PAL_OFFSET]
     return PALETTE[index]
 
 
-def nearest_atari_index(rgb: tuple[int, int, int]) -> int:
+def nearest_atari_index(
+    rgb: tuple[int, int, int], table: PaletteTable = PaletteTable.LEGACY
+) -> int:
     """Find nearest Atari palette index for an RGB color."""
     best_idx = 0
     best_dist = float("inf")
-    for color in PALETTE:
+    for color in table_colors(table):
         d = _color_distance(rgb, color.rgb)
         if d < best_dist:
             best_dist = d
@@ -345,9 +377,11 @@ def nearest_atari_index(rgb: tuple[int, int, int]) -> int:
 _BATCH_PIXELS = 4096
 
 
-def nearest_atari_indices_batch(pixels: np.ndarray) -> np.ndarray:
+def nearest_atari_indices_batch(
+    pixels: np.ndarray, table: PaletteTable = PaletteTable.LEGACY
+) -> np.ndarray:
     """Vectorized nearest Atari index lookup for N×3 pixel array."""
-    palette = PALETTE_ARRAY.astype(np.float64)
+    palette = table_array(table).astype(np.float64)
     flat = pixels.reshape(-1, 3).astype(np.float64)
     result = np.empty(flat.shape[0], dtype=np.uint8)
     # Chunked so the pixels x 256 x 3 difference array stays small (it peaked at ~440 MB for one
@@ -357,4 +391,5 @@ def nearest_atari_indices_batch(pixels: np.ndarray) -> np.ndarray:
         diff = chunk[:, np.newaxis, :] - palette[np.newaxis, :, :]
         dist = np.sum(diff * diff, axis=2)
         result[start : start + _BATCH_PIXELS] = np.argmin(dist, axis=1)
-    return result
+    offset = table_offset(table)
+    return result if offset == 0 else result.astype(np.int64) + offset

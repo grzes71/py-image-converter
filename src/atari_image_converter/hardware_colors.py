@@ -160,7 +160,7 @@ def derived_registers_from_indices(palette_indices: Sequence[int], mode: str) ->
     palette before they can reach a register.
     """
     rgb = [
-        atari_palette.get_color(int(index) % len(atari_palette.PALETTE)).rgb
+        atari_palette.get_color(int(index) % (2 * atari_palette.PAL_OFFSET)).rgb
         for index in palette_indices
     ]
     return derived_registers(rgb, mode)

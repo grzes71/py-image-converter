@@ -111,12 +111,18 @@ def _l1_key(config: ConversionConfig) -> tuple:
     if config.aspect is not AspectMode.DISABLED:
         explicit = round(config.pixel_aspect, 6) if config.pixel_aspect is not None else None
         aspect = (config.aspect.value, explicit)
-    return (config.width, config.height, config.resize.value, config.sharpen, strength, aspect)
+    # The margins of a fit use the background colour, which depends on the palette table.
+    table = config.palette_table.value if aspect is not None else None
+    return (
+        config.width, config.height, config.resize.value, config.sharpen, strength, aspect, table
+    )
 
 
 def _palette_key(config: ConversionConfig) -> tuple:
     """Key fragment of the palette stage (appended to the L1 key)."""
-    return (config.palette.value, config.colors, config.background_index)
+    return (
+        config.palette.value, config.colors, config.background_index, config.palette_table.value
+    )
 
 
 def _dither_key(config: ConversionConfig) -> tuple:
