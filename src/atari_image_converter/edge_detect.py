@@ -7,6 +7,14 @@ from numpy.typing import NDArray
 
 from atari_image_converter.types import EdgeMask, RGBImage
 
+# Largest magnitude each operator can produce on 0-255 luminance: a full black/white
+# step under Sobel (1 + 2 + 1) * 255, and a lone white pixel under the Laplacian 4 * 255.
+# Scaling by these fixed values (not by each image's own maximum) keeps "0.7" meaning
+# a strong edge. Per-image scaling made gentle gradients on smooth images count as
+# edges, which switched error diffusion off for almost the whole picture.
+SOBEL_FULL_SCALE = 4.0 * 255.0
+LAPLACIAN_FULL_SCALE = 4.0 * 255.0
+
 
 def _luminance(image: RGBImage) -> NDArray[np.float64]:
     return (
@@ -17,7 +25,7 @@ def _luminance(image: RGBImage) -> NDArray[np.float64]:
 
 
 def sobel_edges(image: RGBImage) -> EdgeMask:
-    """Sobel edge magnitude normalized to 0-1."""
+    """Sobel edge magnitude scaled to 0-1 by the operator's full-scale response."""
     lum = _luminance(image)
     sobel_x = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], dtype=np.float64)
     sobel_y = np.array([[-1, -2, -1], [0, 0, 0], [1, 2, 1]], dtype=np.float64)
@@ -31,14 +39,11 @@ def sobel_edges(image: RGBImage) -> EdgeMask:
             gy += sobel_y[i, j] * padded[i : i + lum.shape[0], j : j + lum.shape[1]]
 
     magnitude = np.sqrt(gx * gx + gy * gy)
-    max_val = magnitude.max()
-    if max_val > 0:
-        magnitude /= max_val
-    return magnitude
+    return np.clip(magnitude / SOBEL_FULL_SCALE, 0.0, 1.0)
 
 
 def laplacian_edges(image: RGBImage) -> EdgeMask:
-    """Laplacian edge magnitude normalized to 0-1."""
+    """Laplacian edge magnitude scaled to 0-1 by the operator's full-scale response."""
     lum = _luminance(image)
     kernel = np.array([[0, 1, 0], [1, -4, 1], [0, 1, 0]], dtype=np.float64)
     padded = np.pad(lum, 1, mode="edge")
@@ -46,11 +51,7 @@ def laplacian_edges(image: RGBImage) -> EdgeMask:
     for i in range(3):
         for j in range(3):
             result += kernel[i, j] * padded[i : i + lum.shape[0], j : j + lum.shape[1]]
-    magnitude = np.abs(result)
-    max_val = magnitude.max()
-    if max_val > 0:
-        magnitude /= max_val
-    return magnitude
+    return np.clip(np.abs(result) / LAPLACIAN_FULL_SCALE, 0.0, 1.0)
 
 
 def detect_edges(image: RGBImage, method: str = "sobel") -> EdgeMask:
