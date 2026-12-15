@@ -95,7 +95,7 @@ def test_xex_segments_and_dlist_mode_d(tmp_path: Path) -> None:
 
     s2_start, _, init_code = segments[2]
     assert s2_start == 0x3800
-    assert init_code[:5] == bytes([0xA9, 0x22, 0x8D, 0x29, 0x02])
+    assert init_code[:5] == bytes([0xA9, 0x22, 0x8D, 0x2F, 0x02])
 
     s3_start, s3_end, runad = segments[3]
     assert s3_start == 0x02E0
@@ -430,3 +430,13 @@ def test_export_result_propagates_an_invalid_antic_mode(
 
     with pytest.raises(ValueError, match="Invalid ANTIC mode"):
         export_result(result, tmp_path / "bad" / "screen.bin", config, antic_mode="X")
+
+
+def test_xex_init_writes_os_shadows_at_their_real_addresses() -> None:
+    """SDMCTL is $022F and SDLSTL/H are $0230/$0231 (regression: SDMCTL used to go to $0229)."""
+    from converter.exporters.xex_export import _build_init_routine
+
+    code = bytes(_build_init_routine([0, 1, 2, 3], "E"))
+    stores = [code[i + 1] | (code[i + 2] << 8) for i in range(len(code) - 2) if code[i] == 0x8D]
+    assert stores[:3] == [0x022F, 0x0230, 0x0231]
+    assert 0x0229 not in stores

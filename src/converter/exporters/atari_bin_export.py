@@ -5,6 +5,9 @@ ANTIC mode E (160x192, 2 bits per pixel):
 - 192 scanlines => 7680 bytes total
 - Pixels packed MSB first: bits 7-6 = pixel 0, 5-4 = pixel 1, 3-2 = pixel 2, 1-0 = pixel 3
 - Each 2-bit value is an index 0-3 into the 4-color playfield palette
+- ``export_bin`` writes the lines back to back (no 4 KB padding). ANTIC cannot fetch a line
+  across a 4 KB boundary, so the loader's display list needs a second LMS at line 102
+  (4096 / 40 = 102.4); ``pack_antic_e(..., pad_4kb=True)`` gives the padded layout the XEX uses.
 """
 
 from __future__ import annotations
