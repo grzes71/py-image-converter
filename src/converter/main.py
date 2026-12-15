@@ -119,9 +119,14 @@ def _parse_atari_colors(raw: str | None) -> list[int] | None:
         token = token.strip()
         if not token:
             raise ValueError("Empty color value in --atari-colors")
-        colors.append(int(token, 16))
+        value = int(token, 16)
+        if not 0 <= value <= 0xFF:
+            raise ValueError(f"{token} is not a colour byte ($00-$FF)")
+        colors.append(value)
     if not colors:
         raise ValueError("--atari-colors requires at least one value")
+    if len(colors) > 5:
+        raise ValueError(f"expected at most 5 values (COLOR0-COLOR4), got {len(colors)}")
     return colors
 
 
@@ -173,6 +178,41 @@ def _cli_problems(
     return problems
 
 
+_CONFIG_FLAGS: dict[str, type] = {
+    "width": int,
+    "height": int,
+    "palette": PaletteMethod,
+    "colors": int,
+    "dither": DitherMethod,
+    "quantizer": QuantizerMethod,
+    "resize": ResizeMethod,
+    "sharpen": bool,
+    "sharpen_strength": float,
+    "background_index": int,
+    "preview": bool,
+    "metrics": bool,
+}
+"""CLI options that are also ``ConversionConfig`` fields, with the type the field holds."""
+
+
+def _apply_explicit_flags(
+    config: ConversionConfig,
+    args: argparse.Namespace,
+    parser: argparse.ArgumentParser,
+) -> None:
+    """Let flags given next to ``--config`` override the file.
+
+    A flag counts as given when its value differs from the parser default; a flag repeated with its
+    default value changes nothing either way. ``--export`` overrides the file's formats.
+    """
+    for name, kind in _CONFIG_FLAGS.items():
+        value = getattr(args, name)
+        if value != parser.get_default(name):
+            setattr(config, name, kind(value))
+    if args.export:
+        config.export_formats = [ExportFormat(e) for e in args.export]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -184,9 +224,20 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as exc:
             print(f"Error parsing --atari-colors: {exc}", file=sys.stderr)
             return 1
+        if len(atari_colors) < 5:
+            missing = (
+                "COLOR4 is"
+                if len(atari_colors) == 4
+                else f"COLOR{len(atari_colors)}-COLOR4 are"
+            )
+            print(
+                f"Warning: --atari-colors has {len(atari_colors)} of 5 values; {missing} set to $00",
+                file=sys.stderr,
+            )
 
     if args.config:
         config = load_config(args.config)
+        _apply_explicit_flags(config, args, parser)
         if atari_colors is not None:
             config.atari_colors = atari_colors
     else:
