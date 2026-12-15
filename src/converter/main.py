@@ -6,9 +6,9 @@ import argparse
 import sys
 from pathlib import Path
 
-from converter.config import load_config, save_config
+from converter.config import load_config, save_config, validate_config
 from converter.exporters.xex_export import export_xex
-from converter.hardware_colors import resolved_registers
+from converter.hardware_colors import resolve_antic_mode, resolved_registers
 from converter.pipeline import run_conversion
 from converter.types import (
     ConversionConfig,
@@ -125,6 +125,54 @@ def _parse_atari_colors(raw: str | None) -> list[int] | None:
     return colors
 
 
+_ANTIC_E_HEIGHTS = (190, 192)
+_XEX_SCREENS = {"D": (160, 96), "E": (160, 192), "F": (320, 192)}
+"""Width and maximum line count of the standard-width screen the XEX viewer displays."""
+_SCREEN_FORMATS = (ExportFormat.BIN, ExportFormat.ASM, ExportFormat.DTA)
+
+
+def _cli_problems(
+    config: ConversionConfig,
+    antic_mode: str | None,
+    xex_path: str | None,
+) -> list[str]:
+    """Settings that would make the conversion or an export fail, found before any work is done."""
+    problems = validate_config(config)
+    if problems:
+        return problems
+
+    formats = config.export_formats or [ExportFormat.BIN]
+    screen = [fmt.value.upper() for fmt in formats if fmt in _SCREEN_FORMATS]
+    if screen:
+        names = "/".join(screen)
+        if config.width != 160 or config.height not in _ANTIC_E_HEIGHTS:
+            problems.append(
+                f"{names} export needs a 160x192 or 160x190 screen (ANTIC E), "
+                f"got {config.width}x{config.height}; use --export png or xex for other sizes"
+            )
+        if config.colors > 4:
+            problems.append(f"{names} export holds at most 4 colours (got --colors {config.colors})")
+
+    if ExportFormat.XEX in formats or xex_path:
+        try:
+            mode = resolve_antic_mode(antic_mode, config.width, config.height)
+        except ValueError as exc:
+            problems.append(str(exc))
+        else:
+            limit = 2 if mode == "F" else 4
+            if config.colors > limit:
+                problems.append(
+                    f"ANTIC {mode} shows at most {limit} colours (got --colors {config.colors})"
+                )
+            width, max_lines = _XEX_SCREENS[mode]
+            if config.width != width or config.height > max_lines:
+                problems.append(
+                    f"ANTIC {mode} XEX needs a {width}-pixel wide screen of at most {max_lines} "
+                    f"lines, got {config.width}x{config.height}"
+                )
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -163,30 +211,40 @@ def main(argv: list[str] | None = None) -> int:
             atari_colors=atari_colors,
         )
 
-    if args.save_config:
-        save_config(config, args.save_config)
+    problems = _cli_problems(config, args.antic_mode, args.xex)
+    if problems:
+        for problem in problems:
+            print(f"Error: {problem}", file=sys.stderr)
+        return 2
 
     input_path = Path(args.input)
     if not input_path.exists():
         print(f"Error: input file not found: {input_path}", file=sys.stderr)
         return 1
 
+    if args.save_config:
+        save_config(config, args.save_config)
+
     if args.label_name is not None:
         config.label_name = args.label_name
     elif config.label_name is None:
         config.label_name = f"SCREEN_{input_path.stem.upper()}"
 
-    result = run_conversion(input_path, args.output, config)
+    try:
+        result = run_conversion(input_path, args.output, config, antic_mode=args.antic_mode)
 
-    if args.xex:
-        export_xex(
-            result.indexed,
-            args.xex,
-            palette_indices=result.palette_indices,
-            antic_mode=args.antic_mode,
-            # `--atari-colors` wins; without it the registers follow the converted palette.
-            atari_colors=resolved_registers(result, config, args.antic_mode),
-        )
+        if args.xex:
+            export_xex(
+                result.indexed,
+                args.xex,
+                palette_indices=result.palette_indices,
+                antic_mode=args.antic_mode,
+                # `--atari-colors` wins; without it the registers follow the converted palette.
+                atari_colors=resolved_registers(result, config, args.antic_mode),
+            )
+    except (ValueError, OSError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
 
     return 0
 

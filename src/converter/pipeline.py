@@ -172,10 +172,15 @@ def run_conversion(
     input_path: str | Path,
     output_path: str | Path,
     config: ConversionConfig,
+    *,
+    antic_mode: str | None = None,
 ) -> ConversionResult:
-    """Convert and export an image."""
+    """Convert and export an image.
+
+    ``antic_mode`` selects the ANTIC mode of an XEX export (``None`` infers it from the size).
+    """
     result = convert_image(input_path, config)
-    export_result(result, output_path, config)
+    export_result(result, output_path, config, antic_mode=antic_mode)
     if result.metrics:
         print(format_metrics(result.metrics))
     return result
