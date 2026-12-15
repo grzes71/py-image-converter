@@ -184,6 +184,12 @@ jobs:
           python -m pip install build
           python -m build
 
+      - name: Keep the built distributions for the PyPI job
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
@@ -200,3 +206,26 @@ jobs:
           files: |
             dist/*.whl
             dist/*.tar.gz
+
+  publish-pypi:
+    # Off until the PyPI side is set up: create the project's trusted publisher on pypi.org
+    # (workflow `release-on-pr-close.yml`, environment `pypi`), then set the repository variable
+    # PUBLISH_TO_PYPI to `true`. No API token is stored; PyPI trusts this workflow via OIDC.
+    needs:
+      - release
+    if: vars.PUBLISH_TO_PYPI == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/atari-image-converter
+    permissions:
+      id-token: write
+    steps:
+      - name: Download the built distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
