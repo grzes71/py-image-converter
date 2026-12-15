@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from atari_image_converter.config import load_config, save_config, validate_config
+from atari_image_converter.exporters.atari_bin_export import SCREEN_MODES
 from atari_image_converter.exporters.xex_export import export_xex
 from atari_image_converter.hardware_colors import resolve_antic_mode, resolved_registers
 from atari_image_converter.pipeline import run_conversion
@@ -152,7 +153,6 @@ def _parse_atari_colors(raw: str | None) -> list[int] | None:
     return colors
 
 
-_ANTIC_E_HEIGHTS = (190, 192)
 _XEX_SCREENS = {"D": (160, 96), "E": (160, 192), "F": (320, 192)}
 """Width and maximum line count of the standard-width screen the XEX viewer displays."""
 _SCREEN_FORMATS = (ExportFormat.BIN, ExportFormat.ASM, ExportFormat.DTA)
@@ -172,13 +172,17 @@ def _cli_problems(
     screen = [fmt.value.upper() for fmt in formats if fmt in _SCREEN_FORMATS]
     if screen:
         names = "/".join(screen)
-        if config.width != 160 or config.height not in _ANTIC_E_HEIGHTS:
+        screen = SCREEN_MODES.get((config.width, config.height))
+        if screen is None:
             problems.append(
-                f"{names} export needs a 160x192 or 160x190 screen (ANTIC E), "
-                f"got {config.width}x{config.height}; use --export png or xex for other sizes"
+                f"{names} export needs a 160x192, 160x190 (ANTIC E), 160x96 (D) or 320x192 (F) "
+                f"screen, got {config.width}x{config.height}; use --export png for other sizes"
             )
-        if config.colors > 4:
-            problems.append(f"{names} export holds at most 4 colours (got --colors {config.colors})")
+        elif config.colors > (limit := 1 << screen[1]):
+            problems.append(
+                f"{names} export in ANTIC {screen[0]} holds at most {limit} colours "
+                f"(got --colors {config.colors})"
+            )
 
     if ExportFormat.XEX in formats or xex_path:
         try:

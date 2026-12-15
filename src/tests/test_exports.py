@@ -288,7 +288,7 @@ def test_helper_verdict_matches_the_real_export(
     ("result", "fmt", "antic_mode", "needle"),
     [
         (_result((192, 160), 7, palette_size=8), ExportFormat.BIN, None, "0-3"),
-        (_result((96, 160), 3), ExportFormat.BIN, None, "160x190"),
+        (_result((100, 160), 3), ExportFormat.BIN, None, "160x190"),
         (_result((192, 160), 255, palette_size=257), ExportFormat.PNG, None, "256"),
         (_result((192, 160), 2, palette_size=4), ExportFormat.XEX, "F", "0-1"),
         (_result((100, 200), 3), ExportFormat.XEX, None, "Cannot infer"),

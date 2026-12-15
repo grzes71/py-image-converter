@@ -100,6 +100,49 @@ def unpack_bin(data: bytes, width: int = ANTIC_E_WIDTH, height: int = ANTIC_E_HE
 
 
 def export_bin(indexed: IndexedImage, path: str | Path) -> None:
-    """Write ANTIC mode E screen data to a binary file."""
+    """Write ANTIC D, E or F screen data (chosen by the image size) to a binary file."""
     path = Path(path)
-    path.write_bytes(pack_antic_e(indexed, pad_4kb=False))
+    path.write_bytes(pack_screen(indexed)[1])
+
+SCREEN_MODES: dict[tuple[int, int], tuple[str, int]] = {
+    (160, 192): ("E", 2),
+    (160, 190): ("E", 2),
+    (160, 96): ("D", 2),
+    (320, 192): ("F", 1),
+}
+"""Screen sizes the raw exports (BIN, ASM, DTA) accept: ANTIC mode and bits per pixel."""
+
+
+def screen_mode(indexed: IndexedImage) -> tuple[str, int]:
+    """ANTIC mode and bits per pixel of a raw export, from the image size.
+
+    Raises ``ValueError`` for a size no supported mode displays.
+    """
+    h, w = indexed.shape
+    try:
+        return SCREEN_MODES[(w, h)]
+    except KeyError:
+        sizes = ", ".join(f"{sw}x{sh}" for sw, sh in SCREEN_MODES)
+        raise ValueError(
+            f"raw screen export supports {sizes} (ANTIC E, D, F), got {w}x{h}"
+        ) from None
+
+
+def pack_screen(indexed: IndexedImage) -> tuple[str, bytes]:
+    """Pack a D, E or F screen into unpadded screen memory; returns ``(mode, bytes)``.
+
+    ANTIC E goes through :func:`pack_antic_e`, so its bytes are exactly what they always were.
+    Modes D (2 bpp) and F (1 bpp) pack their pixels MSB first in the same way: 40 bytes per line.
+    """
+    mode, bits = screen_mode(indexed)
+    if mode == "E":
+        return mode, pack_antic_e(indexed)
+    limit = (1 << bits) - 1
+    if int(indexed.min()) < 0 or int(indexed.max()) > limit:
+        raise ValueError(f"Indexed values must be 0-{limit} for ANTIC {mode} ({bits}bpp)")
+    per_byte = 8 // bits
+    h, w = indexed.shape
+    groups = indexed.astype(np.uint8).reshape(h, w // per_byte, per_byte)
+    shifts = np.array([8 - bits * (i + 1) for i in range(per_byte)], dtype=np.uint8)
+    packed = np.bitwise_or.reduce(groups << shifts, axis=2).astype(np.uint8)
+    return mode, packed.tobytes()
