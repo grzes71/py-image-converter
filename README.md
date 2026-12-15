@@ -19,6 +19,15 @@ This project is designed from the ground up as a highly modular, professional-gr
 
 ## Installation
 
+From PyPI (once the first release is published there):
+
+```bash
+pip install atari-image-converter           # CLI: atari-convert
+pip install "atari-image-converter[gui]"    # plus the GUI: atari-convert-gui
+```
+
+From a source checkout:
+
 Ensure you have Python 3.12+ installed. Clone this repository, navigate to the directory, and install in editable mode with development dependencies:
 
 ```bash
@@ -45,7 +54,7 @@ then skip themselves). See [GUI Application](#gui-application).
 > (GUI). Before version 1.0.0 they were called `converter` and `converter_gui`; update any
 > `import converter` or `python -m converter` in your own scripts.
 
-You can run the tool using the CLI wrapper [convert.py](convert.py).
+You can run the tool using the CLI wrapper [convert.py](https://github.com/grzes71/py-image-converter/blob/main/convert.py).
 
 You can also run it as a Python module:
 
@@ -227,8 +236,8 @@ and the last folder is remembered for the session.
   falls back to the atari_image_converter's own palette colours, because there is no hardware interpretation to show.
 
 Implementation details and the responsiveness measurements live in
-[docs/GUI_IMPLEMENTATION_PLAN.md](docs/GUI_IMPLEMENTATION_PLAN.md) and
-[docs/GUI_PERFORMANCE.md](docs/GUI_PERFORMANCE.md).
+[docs/GUI_IMPLEMENTATION_PLAN.md](https://github.com/grzes71/py-image-converter/blob/main/docs/GUI_IMPLEMENTATION_PLAN.md) and
+[docs/GUI_PERFORMANCE.md](https://github.com/grzes71/py-image-converter/blob/main/docs/GUI_PERFORMANCE.md).
 
 ---
 
@@ -446,4 +455,4 @@ the same on every platform.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](https://github.com/grzes71/py-image-converter/blob/main/LICENSE).
