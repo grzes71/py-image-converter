@@ -99,9 +99,13 @@ a9228d2902 a9008d3002 a93e8d3102 a9008dc402 a9ec8dc502
 a9b28dc602 a9ab8dc702 a9008dc802 4c0038
 ```
 
+> Correction (Dec 2026): this dump starts with `8D 29 02`, i.e. `STA $0229` (the `CDTMA1` timer
+> vector), not `STA $022F`. The exporter now writes `SDMCTL` at `$022F`; the table below shows the
+> intended target. It worked before only because `$22` is already the OS default for `SDMCTL`.
+
 | Instruction | Target | Value | Meaning |
 |---|---|---|---|
-| `LDA #$22 / STA $022F` | `SDMCTL` shadow | `$22` | enable DL DMA, narrow playfield |
+| `LDA #$22 / STA $022F` | `SDMCTL` shadow | `$22` | enable DL DMA, standard playfield width (40 bytes per mode E line) |
 | `LDA #$00 / STA $0230` | `SDLSTL` | `$00` | display list = `$3E00` |
 | `LDA #$3E / STA $0231` | `SDLSTH` | `$3E` | |
 | `LDA #$00 / STA $02C4` | `COLOR0` | `$00` | palette[0] |

@@ -34,7 +34,7 @@ def colour_shadows(path: Path) -> dict[int, int]:
     """The ``COLOR0..COLOR4`` values the init routine stores, keyed by shadow address."""
     init = next(payload for start, payload in segments(path) if start == INIT_ADDR)
 
-    assert init[0:5] == bytes([0xA9, 0x22, 0x8D, 0x29, 0x02]), "SDMCTL is set first"
+    assert init[0:5] == bytes([0xA9, 0x22, 0x8D, 0x2F, 0x02]), "SDMCTL is set first"
     position = 15  # SDMCTL (5) + SDLSTL (5) + SDLSTH (5)
     shadows: dict[int, int] = {}
     while position + 4 < len(init) and init[position] == 0xA9:

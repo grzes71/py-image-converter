@@ -21,6 +21,11 @@ _DLIST_ADDR = 0x3E00
 _INIT_ADDR = 0x3800
 _RUNAD_ADDR = 0x02E0
 
+_SDMCTL = 0x022F
+"""OS shadow of ANTIC DMACTL. ``$22`` = standard playfield width + display list DMA."""
+_SDLSTL = 0x0230
+"""OS shadow of the display list pointer (low byte; the high byte follows at ``$0231``)."""
+
 _MODE_BYTES: dict[str, int] = {
     "D": 0x0D,
     "E": 0x0E,
@@ -199,21 +204,22 @@ def _build_init_routine(
 
     code = bytearray(
         [
+            # LDA #$22 / STA SDMCTL. Was STA $0229 (the CDTMA1 timer vector) by mistake.
             0xA9,
             0x22,
             0x8D,
-            0x29,
-            0x02,
+            _SDMCTL & 0xFF,
+            (_SDMCTL >> 8) & 0xFF,
             0xA9,
             _DLIST_ADDR & 0xFF,
             0x8D,
-            0x30,
-            0x02,
+            _SDLSTL & 0xFF,
+            (_SDLSTL >> 8) & 0xFF,
             0xA9,
             (_DLIST_ADDR >> 8) & 0xFF,
             0x8D,
-            0x31,
-            0x02,
+            (_SDLSTL + 1) & 0xFF,
+            ((_SDLSTL + 1) >> 8) & 0xFF,
         ]
     )
 
